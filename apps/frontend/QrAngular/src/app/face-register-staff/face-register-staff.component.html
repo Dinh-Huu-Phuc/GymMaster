@@ -1,0 +1,90 @@
+<div class="register-container">
+  <div class="register-card">
+    <!-- Header -->
+    <div class="header">
+      <h1>🔐 Đăng ký Face ID cho PT</h1>
+      @if (staffInfo) {
+        <p class="staff-name">{{ staffInfo.fullName }} (@{{ staffInfo.username }})</p>
+      }
+    </div>
+
+    <!-- Camera View -->
+    <div class="camera-section">
+      <div class="video-container">
+        <video #videoElement autoplay playsinline></video>
+        <canvas #canvasElement style="display: none;"></canvas>
+        
+        <!-- Overlay guide -->
+        <div class="face-guide"></div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="(currentStep / totalSteps) * 100"></div>
+        </div>
+        <p class="progress-text">Bước {{ currentStep }}/{{ totalSteps }}</p>
+      </div>
+
+      <!-- Captured Images Preview -->
+      @if (capturedImages.length > 0) {
+        <div class="captured-images">
+          @for (image of capturedImages; track $index) {
+            <div class="captured-image">
+              <img [src]="image" alt="Captured {{ $index + 1 }}">
+              <span class="image-label">✓ Ảnh {{ $index + 1 }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Message -->
+    <div class="message-section" [ngClass]="{
+      'message-success': isSuccess,
+      'message-error': message.includes('❌'),
+      'message-info': !isSuccess && !message.includes('❌')
+    }">
+      <p>{{ message }}</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-section">
+      @if (!isProcessing && !isSuccess) {
+        <button 
+          class="btn btn-primary" 
+          (click)="captureImage()"
+          [disabled]="isCapturing || currentStep > totalSteps">
+          📸 Chụp ảnh
+        </button>
+        
+        @if (capturedImages.length > 0 && currentStep <= totalSteps) {
+          <button class="btn btn-secondary" (click)="reset()">
+            🔄 Chụp lại
+          </button>
+        }
+        
+        <button class="btn btn-cancel" (click)="cancel()">
+          ❌ Hủy
+        </button>
+      }
+
+      @if (isSuccess) {
+        <button class="btn btn-success" (click)="cancel()">
+          ✅ Quay lại PT Info
+        </button>
+      }
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+      <h3>📋 Hướng dẫn:</h3>
+      <ol>
+        <li>Đảm bảo khuôn mặt nằm trong khung hình</li>
+        <li>Chụp 3 ảnh theo hướng dẫn: Thẳng, Trái, Phải</li>
+        <li>Giữ khuôn mặt rõ ràng và đủ ánh sáng</li>
+        <li>Sau khi chụp đủ 3 ảnh, hệ thống sẽ tự động đăng ký</li>
+      </ol>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,276 @@
+<div class="admin-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>Quan ly Goi tap</h1>
+      <div class="header-actions">
+        <button class="btn-create" (click)="openCreateModal()">
+          <i class="fas fa-plus"></i> Tao goi moi
+        </button>
+        <button class="btn-refresh" (click)="loadPlans()">
+          <i class="fas fa-sync-alt"></i> Lam moi
+        </button>
+      </div>
+    </header>
+
+    @if (showAdvancedDiscountModal) {
+    <div
+      style="position:fixed;inset:0;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:999999;"
+      (click)="closeModals()">
+      <div
+        style="background:#1a1a1a;border:3px solid #c0ff00;border-radius:20px;padding:30px;width:90%;max-width:700px;max-height:85vh;overflow-y:auto;"
+        (click)="$event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;">
+          <h2 style="color:#c0ff00;font-size:22px;margin:0;">Giam gia cho goi: {{selectedPlan?.name}}</h2>
+          <button type="button"
+            style="background:#ff3b30;color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;"
+            (click)="closeModals()">X</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:25px;background:#222;padding:8px;border-radius:12px;">
+          <button type="button"
+            style="flex:1;padding:12px;border:none;border-radius:8px;cursor:pointer;font-weight:600;"
+            [style.background]="discountMode === 'specific' ? '#c0ff00' : 'transparent'"
+            [style.color]="discountMode === 'specific' ? '#000' : '#888'" (click)="discountMode = 'specific'">Chon
+            User</button>
+          <button type="button"
+            style="flex:1;padding:12px;border:none;border-radius:8px;cursor:pointer;font-weight:600;"
+            [style.background]="discountMode === 'all' ? '#c0ff00' : 'transparent'"
+            [style.color]="discountMode === 'all' ? '#000' : '#888'" (click)="discountMode = 'all'">Tat ca</button>
+        </div>
+        <div style="margin-bottom:25px;">
+          <label style="color:#ccc;display:block;margin-bottom:10px;">Phan tram giam gia</label>
+          <input type="range" [(ngModel)]="discountPercent" name="discountSlider" min="0" max="50" step="5"
+            style="width:100%;height:8px;border-radius:4px;background:#333;cursor:pointer;">
+          <div style="text-align:center;color:#c0ff00;font-size:32px;font-weight:700;margin-top:10px;">
+            {{discountPercent}}%</div>
+        </div>
+        @if (discountMode === 'specific') {
+        <div style="margin-bottom:25px;">
+          <div
+            style="display:flex;gap:10px;align-items:center;margin-bottom:15px;padding:10px;background:#222;border-radius:8px;">
+            <button type="button"
+              style="background:rgba(192,255,0,0.1);color:#c0ff00;border:1px solid rgba(192,255,0,0.3);padding:8px 15px;border-radius:6px;cursor:pointer;"
+              (click)="selectAllUsers()">Chon tat ca</button>
+            <button type="button"
+              style="background:rgba(255,59,48,0.1);color:#ff3b30;border:1px solid rgba(255,59,48,0.3);padding:8px 15px;border-radius:6px;cursor:pointer;"
+              (click)="deselectAllUsers()">Bo chon</button>
+            <span style="margin-left:auto;color:#c0ff00;font-weight:600;">Da chon: {{selectedUserIds.length}}</span>
+          </div>
+          <div
+            style="max-height:200px;overflow-y:auto;border:1px solid #333;border-radius:8px;padding:10px;background:#1a1a1a;">
+            @for (user of allUsers; track user.userId) {
+            <label
+              style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;cursor:pointer;margin-bottom:5px;"
+              [style.background]="isUserSelected(user.userId) ? 'rgba(192,255,0,0.1)' : 'transparent'"
+              [style.border]="isUserSelected(user.userId) ? '1px solid rgba(192,255,0,0.3)' : '1px solid transparent'">
+              <input type="checkbox" [checked]="isUserSelected(user.userId)" (change)="toggleUserSelection(user.userId)"
+                style="width:18px;height:18px;cursor:pointer;">
+              <div>
+                <div style="color:#fff;font-weight:500;">{{user.fullName}}</div>
+                <div style="color:#888;font-size:13px;">{{user.email}}</div>
+              </div>
+            </label>
+            }
+          </div>
+        </div>
+        }
+        <div style="background:#222;border:1px solid #333;border-radius:12px;padding:20px;margin-bottom:25px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <span style="color:#888;">Gia goc:</span>
+            <span style="color:#666;text-decoration:line-through;">{{formatPrice(selectedPlan?.price || 0)}}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <span style="color:#888;">Giam:</span>
+            <span style="color:#ff9500;font-weight:700;">{{discountPercent}}%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:#888;">Gia sau giam:</span>
+            <span style="color:#c0ff00;font-weight:700;font-size:18px;">{{formatPrice((selectedPlan?.price || 0) * (1 -
+              discountPercent / 100))}}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button"
+            style="background:#222;color:#ccc;border:1px solid #333;padding:12px 24px;border-radius:8px;font-weight:600;cursor:pointer;"
+            (click)="closeModals()">Huy</button>
+          <button type="button"
+            style="background:#c0ff00;color:#000;border:none;padding:12px 24px;border-radius:8px;font-weight:600;cursor:pointer;"
+            (click)="applyDiscount()">Ap dung giam gia</button>
+        </div>
+      </div>
+    </div>
+    }
+
+    @if (loading) {
+    <div class="loading-state">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Dang tai du lieu...</p>
+    </div>
+    }
+
+    @if (!loading && plans.length === 0) {
+    <div class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <h3>Chua co goi tap nao</h3>
+      <button class="btn-create" (click)="openCreateModal()">
+        <i class="fas fa-plus"></i> Tao goi dau tien
+      </button>
+    </div>
+    }
+
+    @if (!loading && plans.length > 0) {
+    <div class="plans-grid">
+      @for (plan of plans; track plan.id) {
+      <div class="plan-card" [class.featured]="isPlanFeatured(plan.name)" [class.inactive]="!plan.isActive">
+        @if (!plan.isActive) {
+        <div class="inactive-badge">AN</div>
+        }
+        @if (getPlanBadge(plan.name)) {
+        <div class="recommended-badge">{{getPlanBadge(plan.name)}}</div>
+        }
+        @if (plan.discountPercent && plan.discountPercent > 0) {
+        <div class="discount-badge-corner">-{{plan.discountPercent}}%</div>
+        }
+        <h4>{{plan.name}}</h4>
+        <div class="price">
+          @if (plan.discountPercent && plan.discountPercent > 0) {
+          <span class="old-price">{{formatPrice(plan.originalPrice || plan.price)}}</span>
+          }
+          <span class="current-price">{{formatPrice(plan.price)}}</span>
+          <span class="duration">/ {{getPlanDuration(plan.durationDays)}}</span>
+        </div>
+        <p class="description">{{plan.description}}</p>
+        <ul class="benefits">
+          @for (feature of getPlanFeatures(plan.features); track feature) {
+          <li><i class="fas fa-check"></i> {{feature}}</li>
+          }
+        </ul>
+        <div class="card-actions">
+          <button class="btn-discount-full" (click)="$event.stopPropagation(); openDiscountModal(plan)">
+            <i class="fas fa-tag"></i> Giam gia
+          </button>
+          <div class="action-icons">
+            <button class="btn-action" [class.btn-toggle-on]="plan.isActive" [class.btn-toggle-off]="!plan.isActive"
+              (click)="$event.stopPropagation(); togglePlanStatus(plan)"
+              [title]="plan.isActive ? 'An goi' : 'Hien goi'">
+              <i class="fas" [class.fa-eye]="plan.isActive" [class.fa-eye-slash]="!plan.isActive"></i>
+            </button>
+            <button class="btn-action btn-delete" (click)="$event.stopPropagation(); deletePlan(plan)" title="Xoa">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </main>
+</div>
+
+@if (showCreateModal) {
+<div class="modal-overlay" (click)="closeModals()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModals()"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Tao goi tap moi</h2>
+    <form class="plan-form" (submit)="$event.preventDefault(); createPlan()">
+      <div class="form-group">
+        <label>Ten goi <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="formData.name" name="name" required placeholder="VD: GOI 3 THANG">
+      </div>
+      <div class="form-group">
+        <label>Mo ta</label>
+        <textarea [(ngModel)]="formData.description" name="description" rows="3"
+          placeholder="Mo ta ngan ve goi tap"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gia (VND) <span class="required">*</span></label>
+          <input type="number" [(ngModel)]="formData.price" name="price" required min="0">
+        </div>
+        <div class="form-group">
+          <label>Thoi han (ngay) <span class="required">*</span></label>
+          <input type="number" [(ngModel)]="formData.durationDays" name="durationDays" required min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tien ich</label>
+        <div class="features-list">
+          @for (feature of featuresList; track trackByIndex($index); let i = $index) {
+          <div class="feature-item">
+            <input type="text" [(ngModel)]="featuresList[i]" [name]="'feature-' + i" placeholder="VD: Truy cap 24/7">
+            <button type="button" class="btn-remove-feature" (click)="removeFeature(i)"><i
+                class="fas fa-times"></i></button>
+          </div>
+          }
+          <button type="button" class="btn-add-feature" (click)="addFeature()"><i class="fas fa-plus"></i> Them tien
+            ich</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="formData.isActive" name="isActive">
+          <span>Hien thi goi nay</span>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeModals()">Huy</button>
+        <button type="submit" class="btn-submit">Tao goi</button>
+      </div>
+    </form>
+  </div>
+</div>
+}
+
+@if (showEditModal && selectedPlan) {
+<div class="modal-overlay" (click)="closeModals()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModals()"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Chinh sua goi tap</h2>
+    <form class="plan-form" (submit)="$event.preventDefault(); updatePlan()">
+      <div class="form-group">
+        <label>Ten goi <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="formData.name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label>Mo ta</label>
+        <textarea [(ngModel)]="formData.description" name="description" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gia (VND) <span class="required">*</span></label>
+          <input type="number" [(ngModel)]="formData.price" name="price" required min="0">
+        </div>
+        <div class="form-group">
+          <label>Thoi han (ngay) <span class="required">*</span></label>
+          <input type="number" [(ngModel)]="formData.durationDays" name="durationDays" required min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tien ich</label>
+        <div class="features-list">
+          @for (feature of featuresList; track trackByIndex($index); let i = $index) {
+          <div class="feature-item">
+            <input type="text" [(ngModel)]="featuresList[i]" [name]="'feature-' + i">
+            <button type="button" class="btn-remove-feature" (click)="removeFeature(i)"><i
+                class="fas fa-times"></i></button>
+          </div>
+          }
+          <button type="button" class="btn-add-feature" (click)="addFeature()"><i class="fas fa-plus"></i> Them tien
+            ich</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="formData.isActive" name="isActive">
+          <span>Hien thi goi nay</span>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeModals()">Huy</button>
+        <button type="submit" class="btn-submit">Cap nhat</button>
+      </div>
+    </form>
+  </div>
+</div>
+}

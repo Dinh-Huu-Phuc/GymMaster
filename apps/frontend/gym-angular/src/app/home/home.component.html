@@ -1,0 +1,567 @@
+<!-- Hero Section -->
+<section id="home" class="hero">
+  <div class="hero-bg">
+    <img
+      src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80"
+      alt="Gym Background"
+    />
+  </div>
+  <div class="container">
+    <div class="hero-content">
+      <span class="hero-tag">FITNESS THẾ HỆ MỚI</span>
+      <h1>
+        BỨT PHÁ<br /><span class="text-gradient">GIỚI HẠN BẠN</span>
+      </h1>
+      <p>
+        Chào mừng đến với hệ sinh thái gym thông minh nhất. Chúng tôi kết hợp thiết bị hiện đại, huấn
+        luyện viên AI và không gian 5 sao để giúp bạn đạt được hình thể mơ ước.
+      </p>
+
+      <div style="display: flex; gap: 20px">
+        <button class="btn" (click)="scrollToMembership()">
+          KHÁM PHÁ GÓI TẬP
+        </button>
+        <button class="btn btn-outline" routerLink="/pt-booking">
+          <i class="fas fa-dumbbell" style="margin-right: 10px"></i>
+          TÌM PT
+        </button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-item">
+          <h3>2.5K+</h3>
+          <p>Hội Viên</p>
+        </div>
+        <div class="stat-item">
+          <h3>45+</h3>
+          <p>HLV Chuyên Nghiệp</p>
+        </div>
+        <div class="stat-item">
+          <h3>24/7</h3>
+          <p>Mở Cửa</p>
+        </div>
+        <div class="stat-item">
+          <h3>100%</h3>
+          <p>Hài Lòng</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="section">
+  <div class="container">
+    <div class="header-center">
+      <span class="sub-heading">VỀ CHÚNG TÔI</span>
+      <h2>ĐỊNH NGHĨA LẠI <span class="text-gradient">VĂN HÓA GYM</span></h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-img">
+        <img src="https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=1000&q=80"
+          alt="Gym Interior">
+        <div class="exp-badge">
+          <span style="font-size: 30px; font-weight: 900; color: var(--primary);">10+</span>
+          <span>NĂM<br>KINH NGHIỆM</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <h3>KHÔNG CHỈ LÀ PHÒNG TẬP</h3>
+        <p>GymMaster Elite không chỉ là nơi bạn đổ mồ hôi; đó là thánh địa cho những người theo đuổi sự hoàn
+          hảo. Cơ sở vật chất của chúng tôi được thiết kế theo phỏng cách tương lai, tích hợp công nghệ AI
+          vào từng buổi tập.</p>
+        <p>Từ hệ thống nhận diện khuôn mặt đến máy tập thông minh theo dõi reps, mọi thứ đều được tối ưu
+          hóa. Chúng tôi tin vào sự cân bằng giữa Sức mạnh, Sức bền và Phục hồi.</p>
+
+        <ul class="check-list">
+          <li><i class="fas fa-check-circle"></i> 2000m² Không gian tập luyện Premium</li>
+          <li><i class="fas fa-check-circle"></i> Tích hợp App GymMaster thông minh</li>
+          <li><i class="fas fa-check-circle"></i> Chuyên gia Dinh dưỡng & Phục hồi</li>
+          <li><i class="fas fa-check-circle"></i> Phòng Xông hơi & Locker sang trọng</li>
+        </ul>
+
+        <button class="btn btn-outline" style="margin-top: 30px;">XEM CÂU CHUYỆN CỦA CHÚNG TÔI</button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Features Section -->
+<section id="features" class="section" style="background: rgba(255,255,255,0.02);">
+  <div class="container">
+    <div class="section-header">
+      <h2>HỆ SINH THÁI <span class="text-gradient">TOÀN DIỆN</span></h2>
+      <p>Nền tảng kết nối Hội viên, HLV và Quản lý một cách mượt mà.</p>
+    </div>
+
+    <div class="feature-showcase">
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="fas fa-dumbbell"></i>
+        </div>
+        <h3 class="showcase-title">Theo Dõi Tập Luyện</h3>
+        <p class="showcase-description">
+          Ghi nhận chi tiết từng bài tập với sets, reps, trọng lượng và thời gian nghỉ thông minh.
+        </p>
+        <ul class="showcase-features">
+          <li><i class="fas fa-check"></i> Timer nghỉ tự động</li>
+          <li><i class="fas fa-check"></i> Thống kê tiến độ</li>
+          <li><i class="fas fa-check"></i> Lịch sử tập luyện</li>
+          <li><i class="fas fa-check"></i> Biểu đồ phát triển</li>
+        </ul>
+        <a routerLink="/workout" class="showcase-button">
+          <i class="fas fa-play"></i> Trải nghiệm ngay
+        </a>
+      </div>
+
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="fas fa-utensils"></i>
+        </div>
+        <h3 class="showcase-title">Kế Hoạch Dinh Dưỡng</h3>
+        <p class="showcase-description">
+          Theo dõi macro, calories và nước uống với thực đơn cá nhân hóa và công thức healthy.
+        </p>
+        <ul class="showcase-features">
+          <li><i class="fas fa-check"></i> Tính toán macro tự động</li>
+          <li><i class="fas fa-check"></i> Theo dõi nước uống</li>
+          <li><i class="fas fa-check"></i> Công thức nấu ăn</li>
+          <li><i class="fas fa-check"></i> Supplement tracker</li>
+        </ul>
+        <a routerLink="/nutrition" class="showcase-button">
+          <i class="fas fa-leaf"></i> Khám phá ngay
+        </a>
+      </div>
+
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <h3 class="showcase-title">Đặt Lịch PT Nâng Cao</h3>
+        <p class="showcase-description">
+          Chọn huấn luyện viên, xem profile chi tiết và đặt lịch real-time với thông báo tự động.
+        </p>
+        <ul class="showcase-features">
+          <li><i class="fas fa-check"></i> Profile PT chi tiết</li>
+          <li><i class="fas fa-check"></i> Đánh giá & review</li>
+          <li><i class="fas fa-check"></i> Lịch trình real-time</li>
+          <li><i class="fas fa-check"></i> Thông báo tự động</li>
+        </ul>
+        <a routerLink="/pt-booking" class="showcase-button">
+          <i class="fas fa-user-tie"></i> Đặt lịch ngay
+        </a>
+      </div>
+
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <h3 class="showcase-title">Analytics Dashboard</h3>
+        <p class="showcase-description">
+          Biểu đồ tiến độ, leaderboard và insights thông minh về quá trình tập luyện của bạn.
+        </p>
+        <ul class="showcase-features">
+          <li><i class="fas fa-check"></i> Biểu đồ tiến độ</li>
+          <li><i class="fas fa-check"></i> Goal tracking</li>
+          <li><i class="fas fa-check"></i> Leaderboard</li>
+          <li><i class="fas fa-check"></i> AI insights</li>
+        </ul>
+        <a routerLink="/analytics" class="showcase-button">
+          <i class="fas fa-chart-bar"></i> Xem thống kê
+        </a>
+      </div>
+
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3 class="showcase-title">Cộng Đồng Tương Tác</h3>
+        <p class="showcase-description">
+          Chia sẻ thành tích, tham gia thử thách và kết nối với cộng đồng gym sôi động.
+        </p>
+        <ul class="showcase-features">
+          <li><i class="fas fa-check"></i> Đăng bài & chia sẻ</li>
+          <li><i class="fas fa-check"></i> Thử thách hàng tháng</li>
+          <li><i class="fas fa-check"></i> Bảng xếp hạng</li>
+          <li><i class="fas fa-check"></i> Like & comment</li>
+        </ul>
+        <a routerLink="/community" class="showcase-button">
+          <i class="fas fa-heart"></i> Tham gia ngay
+        </a>
+      </div>
+
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="fas fa-fingerprint"></i>
+        </div>
+        <h3 class="showcase-title">Check-in Thông Minh</h3>
+        <p class="showcase-description">
+          Quên thẻ từ đi. Ra vào phòng tập bằng nhận diện khuôn mặt hoặc mã QR trên ứng dụng.
+        </p>
+        <ul class="showcase-features">
+          <li><i class="fas fa-check"></i> Nhận diện khuôn mặt</li>
+          <li><i class="fas fa-check"></i> QR code check-in</li>
+          <li><i class="fas fa-check"></i> Truy cập 24/7</li>
+          <li><i class="fas fa-check"></i> Lịch sử ra vào</li>
+        </ul>
+        <a routerLink="/dashboard" class="showcase-button">
+          <i class="fas fa-qrcode"></i> Xem demo
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Use Cases Tabs -->
+<section class="section">
+  <div class="container">
+    <div class="use-cases">
+      <div class="use-case-nav">
+        <div style="padding: 25px; font-weight: 700; color: #fff; letter-spacing: 1px;">ĐỐI TƯỢNG SỬ DỤNG</div>
+        <button class="use-case-btn" [class.active]="activeTab === 'member'" (click)="setActiveTab('member')">HỘI VIÊN (MEMBER)</button>
+        <button class="use-case-btn" [class.active]="activeTab === 'pt'" (click)="setActiveTab('pt')">HUẤN LUYỆN VIÊN (PT)</button>
+        <button class="use-case-btn" [class.active]="activeTab === 'staff'" (click)="setActiveTab('staff')">QUẢN LÝ (STAFF)</button>
+        <button class="use-case-btn" [class.active]="activeTab === 'ai'" (click)="setActiveTab('ai')">TƯ VẤN VIÊN (AI)</button>
+      </div>
+
+      <div class="use-case-content">
+        <div class="uc-panel" [class.active]="activeTab === 'member'">
+          <h3 class="text-gradient">TRẢI NGHIỆM HỘI VIÊN</h3>
+          <p style="margin: 20px 0; color: #aaa;">Được thiết kế tối ưu cho người tập, trao quyền kiểm soát hoàn toàn hành trình fitness.</p>
+          <div class="uc-features">
+            <div class="uc-item">
+              <i class="fas fa-id-card"></i>
+              <div>
+                <h4>Quản Lý Hồ Sơ</h4>
+                <p>Theo dõi hạn thẻ, gia hạn online và xem lịch sử ra vào.</p>
+              </div>
+            </div>
+            <div class="uc-item">
+              <i class="fas fa-dumbbell"></i>
+              <div>
+                <h4>Đặt Lịch PT</h4>
+                <p>Tìm kiếm HLV phù hợp và book lịch 1-1 dễ dàng.</p>
+              </div>
+            </div>
+            <div class="uc-item">
+              <i class="fas fa-shopping-bag"></i>
+              <div>
+                <h4>Mua Sắm & Tích Điểm</h4>
+                <p>Mua đồ tập và nhận điểm thưởng cho mỗi lần check-in.</p>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-outline" routerLink="/dashboard">XEM DEMO DASHBOARD</button>
+        </div>
+
+        <div class="uc-panel" [class.active]="activeTab === 'pt'">
+          <h3 class="text-gradient">DÀNH CHO HUẤN LUYỆN VIÊN</h3>
+          <p style="margin: 20px 0; color: #aaa;">Bộ công cụ giúp PT quản lý công việc kinh doanh và học viên hiệu quả.</p>
+          <div class="uc-features">
+            <div class="uc-item">
+              <i class="fas fa-users-cog"></i>
+              <div>
+                <h4>CRM Học Viên</h4>
+                <p>Quản lý danh sách, ghi chú và lộ trình tập luyện.</p>
+              </div>
+            </div>
+            <div class="uc-item">
+              <i class="fas fa-calendar-alt"></i>
+              <div>
+                <h4>Lịch Làm Việc Thông Minh</h4>
+                <p>Cập nhật giờ rảnh (Availability) để học viên book.</p>
+              </div>
+            </div>
+            <div class="uc-item">
+              <i class="fas fa-file-invoice-dollar"></i>
+              <div>
+                <h4>Báo Cáo Thu Nhập</h4>
+                <p>Xem số session đã dạy và hoa hồng theo thời gian thực.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="uc-panel" [class.active]="activeTab === 'staff'">
+          <h3 class="text-gradient">QUẢN LÝ PHÒNG TẬP</h3>
+          <p style="margin: 20px 0; color: #aaa;">Dashboard tổng quan để quản lý toàn bộ hoạt động phòng tập.</p>
+        </div>
+
+        <div class="uc-panel" [class.active]="activeTab === 'ai'">
+          <h3 class="text-gradient">TƯ VẤN VIÊN AI</h3>
+          <p style="margin: 20px 0; color: #aaa;">Hỗ trợ 24/7 trả lời thắc mắc ngay lập tức không cần chờ đợi.</p>
+          <div class="uc-features">
+            <div class="uc-item">
+              <i class="fas fa-comment-dots"></i>
+              <div>
+                <h4>Tự Động Hóa FAQ</h4>
+                <p>Trả lời các câu hỏi về giá, giờ mở cửa, quy định.</p>
+              </div>
+            </div>
+            <div class="uc-item">
+              <i class="fas fa-apple-alt"></i>
+              <div>
+                <h4>Lời Khuyên Dinh Dưỡng</h4>
+                <p>Gợi ý thực đơn cơ bản dựa trên mục tiêu (Tăng cơ/Giảm mỡ).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Membership Pricing -->
+<section id="membership" class="section">
+  <div class="container">
+    <div class="section-header" style="text-align: center;">
+      <span class="sub-heading">THAM GIA NGAY</span>
+      <h2>GÓI TẬP <span class="text-gradient">LINH HOẠT</span></h2>
+      <p>Chọn cấp độ phù hợp với tham vọng của bạn. Không phí ẩn.</p>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-bottom: 40px;">
+      <div style="background: var(--card-bg); padding: 5px; border-radius: 30px; border: 1px solid var(--glass-border); display: flex;">
+        <button [class.active]="pricingMode === 'monthly'" (click)="setPricingMode('monthly')"
+          style="background: var(--primary); color: #000; border: none; padding: 10px 25px; border-radius: 25px; font-weight: 700; cursor: pointer;">Theo Tháng</button>
+        <button [class.active]="pricingMode === 'yearly'" (click)="setPricingMode('yearly')"
+          style="background: transparent; color: #fff; border: none; padding: 10px 25px; border-radius: 25px; font-weight: 500; cursor: pointer;">Theo Năm (-20%)</button>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      @if (membershipPlans.length === 0) {
+        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--primary);">
+          <i class="fas fa-spinner fa-spin" style="font-size: 3em; margin-bottom: 20px;"></i>
+          <p style="color: #888; font-size: 1.1em;">Đang tải danh sách gói tập...</p>
+        </div>
+      }
+      
+      @if (membershipPlans.length > 0) {
+        @for (plan of membershipPlans; track plan.id) {
+          <div class="plan-card" [class.featured]="isPlanFeatured(plan.name)" [style.border]="plan.durationDays === 1 ? '2px solid var(--secondary)' : ''">
+            @if (getPlanBadge(plan.name)) {
+              <div style="background: var(--secondary); color: #000; padding: 5px 15px; border-radius: 20px; display: inline-block; margin-bottom: 15px; font-size: 11px; font-weight: 700;">
+                {{getPlanBadge(plan.name)}}
+              </div>
+            }
+            <h4>{{plan.name}}</h4>
+            <div class="price">{{formatPrice(plan.price)}} <span>/ {{getPlanDuration(plan.durationDays)}}</span></div>
+            <p style="color: #777; margin-bottom: 20px;">{{plan.description}}</p>
+            <ul class="benefits">
+              @for (feature of getPlanFeatures(plan.features); track feature) {
+                <li><i class="fas fa-check"></i> {{feature}}</li>
+              }
+            </ul>
+            <button class="btn" [class.btn-outline]="!isPlanFeatured(plan.name)" style="width: 100%;" routerLink="/auth/register">
+              {{isPlanFeatured(plan.name) ? 'CHỌN GÓI NÀY' : 'XEM CHI TIẾT'}}
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Product Promotion -->
+<section id="promo-products" class="section">
+  <div class="container">
+    <div class="section-header" style="text-align: center;">
+      <span class="sub-heading">SHOP ONLINE</span>
+      <h2>SẢN PHẨM <span class="text-gradient">NỔI BẬT</span></h2>
+      <p>Nâng cao hiệu suất tập luyện với các sản phẩm chất lượng cao từ đối tác của chúng tôi.</p>
+    </div>
+
+    @if (isLoadingProducts) {
+      <div style="text-align: center; padding: 60px 20px; color: var(--primary);">
+        <i class="fas fa-spinner fa-spin" style="font-size: 3em; margin-bottom: 20px;"></i>
+        <p style="color: #888; font-size: 1.1em;">Đang tải sản phẩm...</p>
+      </div>
+    }
+
+    @if (!isLoadingProducts && featuredProducts.length > 0) {
+      <div class="product-grid">
+        @for (product of featuredProducts; track product.id) {
+          <div class="product-card">
+            <div class="prod-img">
+              <img [src]="product.image" [alt]="product.name">
+              @if (product.discount) {
+                <span class="discount-badge">-{{product.discount}}%</span>
+              }
+            </div>
+            <div class="prod-details">
+              <div>
+                <div class="prod-tag">{{product.categoryName}}</div>
+                <h4>{{product.name}}</h4>
+                <div class="prod-rating">
+                  @for (star of getStars(product.rating); track $index) {
+                    <i class="fas fa-star"></i>
+                  }
+                  @if (product.rating % 1 !== 0) {
+                    <i class="fas fa-star-half-alt"></i>
+                  }
+                  ({{product.rating}}/5)
+                </div>
+              </div>
+              <div>
+                <div class="prod-price">
+                  @if (product.discount) {
+                    <span class="old-price">{{formatPrice(product.price)}}</span>
+                  }
+                  <span class="new-price">{{formatPrice(product.finalPrice)}}</span>
+                </div>
+                <button class="btn-atc" (click)="navigateToStore()">MUA NGAY</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div style="text-align:center; margin-top:40px;">
+        <button class="btn btn-outline" (click)="navigateToStore()">XEM TẤT CẢ SẢN PHẨM</button>
+      </div>
+    }
+
+    @if (!isLoadingProducts && featuredProducts.length === 0) {
+      <div style="text-align: center; padding: 60px 20px;">
+        <i class="fas fa-box-open" style="font-size: 3em; color: #666; margin-bottom: 20px;"></i>
+        <p style="color: #888; font-size: 1.1em;">Chưa có sản phẩm nào</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery" class="section" style="background: rgba(0,0,0,0.3);">
+  <div class="container">
+    <div class="section-header">
+      <h2>HÌNH ẢNH <span class="text-gradient">THỰC TẾ</span></h2>
+      <p>Tham quan cơ sở vật chất 5 sao đẳng cấp nhất thành phố.</p>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="g-item g-large">
+        <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800" alt="Main Floor">
+        <div class="overlay">SÀN TẬP CHÍNH</div>
+      </div>
+      <div class="g-item">
+        <img src="https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=600" alt="Cardio">
+        <div class="overlay">KHU CARDIO</div>
+      </div>
+      <div class="g-item">
+        <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=600" alt="Weights">
+        <div class="overlay">KHU TẠ FREEWEIGHT</div>
+      </div>
+      <div class="g-item">
+        <img src="https://www.eaglefitness.vn/wp-content/uploads/2025/06/Son-Lam-Fitness-Ha-Giang.jpg" alt="Yoga">
+        <div class="overlay">PHÒNG YOGA</div>
+      </div>
+      <div class="g-item">
+        <img src="https://images.unsplash.com/photo-1596357395217-80de13130e92?auto=format&fit=crop&w=600" alt="Sauna">
+        <div class="overlay">PHÒNG XÔNG HƠI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section">
+  <div class="container" style="max-width: 800px;">
+    <div class="section-header" style="text-align: center;">
+      <h2>CÂU HỎI <span class="text-gradient">THƯỜNG GẶP</span></h2>
+    </div>
+
+    <div class="faq-accordion">
+      <div class="faq-item" *ngFor="let faq of faqs; let i = index" [class.active]="activeFaq === i">
+        <div class="faq-question" (click)="toggleFaq(i)">
+          {{faq.question}}
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          {{faq.answer}}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Plan Detail Modal -->
+<div *ngIf="showPlanModal" class="modal-overlay" (click)="closePlanModal()">
+  <div class="modal-content wide" (click)="$event.stopPropagation()">
+    <span class="modal-close" (click)="closePlanModal()">&times;</span>
+    <div class="modal-details" style="padding: 50px;">
+      <!-- Day Pass Details -->
+      <div *ngIf="selectedPlan === 'Day Pass'" class="plan-detail-content">
+        <div class="plan-detail-header">
+          <span class="modal-tag">CHI TIẾT GÓI TẬP</span>
+          <h2 class="modal-title">DAY PASS - KHÁCH VÃNG LAI</h2>
+          <p style="color:#aaa;">Trải nghiệm 1 ngày tại GymMaster Elite với đầy đủ tiện ích cơ bản.</p>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-feature-group">
+            <h4>TIỆN ÍCH TẬP LUYỆN</h4>
+            <ul class="check-list" style="grid-template-columns: 1fr; gap: 10px; margin-top: 10px;">
+              <li><i class="fas fa-check"></i> Tập 1 ngày (8:00 - 22:00)</li>
+              <li><i class="fas fa-check"></i> Truy cập tất cả thiết bị tập luyện</li>
+              <li><i class="fas fa-check"></i> Không giới hạn thời gian trong ngày</li>
+              <li><i class="fas fa-check"></i> Sử dụng tủ đồ cơ bản</li>
+            </ul>
+          </div>
+          <div class="plan-feature-group">
+            <h4>LƯU Ý</h4>
+            <ul class="check-list" style="grid-template-columns: 1fr; gap: 10px; margin-top: 10px;">
+              <li><i class="fas fa-times" style="color: #666;"></i> Không bao gồm lớp nhóm</li>
+              <li><i class="fas fa-times" style="color: #666;"></i> Không bao gồm PT</li>
+              <li><i class="fas fa-times" style="color: #666;"></i> Không sử dụng phòng xông hơi</li>
+              <li><i class="fas fa-info-circle" style="color: var(--secondary);"></i> Mua tại quầy lễ tân</li>
+            </ul>
+          </div>
+        </div>
+        <div style="margin-top: 40px; text-align: center;">
+          <div style="font-size: 32px; font-weight: 700; color: var(--secondary); margin-bottom: 20px;">100.000đ <span style="font-size: 16px; color:#fff;">/ ngày</span></div>
+          <button class="btn" style="padding: 15px 50px;" routerLink="/membership-registration">MUA NGAY</button>
+        </div>
+      </div>
+      
+      <!-- Elite Pro Details -->
+      <div *ngIf="selectedPlan === 'Elite Pro'" class="plan-detail-content">
+        <div class="plan-detail-header">
+          <span class="modal-tag">CHI TIẾT GÓI TẬP</span>
+          <h2 class="modal-title">ELITE PRO MEMBERSHIP</h2>
+          <p style="color:#aaa;">Gói hội viên toàn diện nhất dành cho người tập luyện thường xuyên mong muốn không gian riêng tư và tiện ích cao cấp.</p>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-feature-group">
+            <h4>TIỆN ÍCH TẬP LUYỆN</h4>
+            <ul class="check-list" style="grid-template-columns: 1fr; gap: 10px; margin-top: 10px;">
+              <li><i class="fas fa-check"></i> Truy cập 24/7 tất cả các CLB trong hệ thống</li>
+              <li><i class="fas fa-check"></i> Không giới hạn thời gian tập luyện</li>
+              <li><i class="fas fa-check"></i> Tham gia miễn phí các lớp Yoga, GroupX</li>
+              <li><i class="fas fa-check"></i> 1 Buổi định hướng lộ trình với HLV trưởng</li>
+            </ul>
+          </div>
+          <div class="plan-feature-group">
+            <h4>ĐẶC QUYỀN VIP</h4>
+            <ul class="check-list" style="grid-template-columns: 1fr; gap: 10px; margin-top: 10px;">
+              <li><i class="fas fa-check"></i> Tủ đồ riêng (Locker) cố định</li>
+              <li><i class="fas fa-check"></i> Dịch vụ khăn tập cao cấp (Khăn tắm & Khăn mặt)</li>
+              <li><i class="fas fa-check"></i> Sử dụng phòng xông hơi ướt/khô</li>
+              <li><i class="fas fa-check"></i> Nước uống Detox miễn phí hàng ngày</li>
+            </ul>
+          </div>
+        </div>
+        <div style="margin-top: 40px; text-align: center;">
+          <div style="font-size: 32px; font-weight: 700; color: var(--primary); margin-bottom: 20px;">1.200.000đ <span style="font-size: 16px; color:#fff;">/ tháng</span></div>
+          <button class="btn" style="padding: 15px 50px;" routerLink="/membership-registration">ĐĂNG KÝ NGAY</button>
+        </div>
+      </div>
+      
+      <!-- Other Plans -->
+      <div *ngIf="selectedPlan !== 'Elite Pro' && selectedPlan !== 'Day Pass'" style="text-align: center; padding: 40px;">
+        <h3>{{selectedPlan}} MEMBERSHIP</h3>
+        <p>Thông tin chi tiết về gói {{selectedPlan}} đang được cập nhật...</p>
+        <button class="btn" style="margin-top: 20px;" routerLink="/membership-registration">ĐĂNG KÝ NGAY</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,436 @@
+<div class="admin-layout">
+  <!-- Shared Sidebar Component -->
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <h1><i class="fas fa-box" style="color: #ccff00;"></i> Quản lý Sản phẩm</h1>
+          <p>Thêm, sửa, xóa sản phẩm trong cửa hàng</p>
+        </div>
+        <div class="header-right">
+          <button class="btn-primary" (click)="openAddModal()">
+            <i class="fas fa-plus"></i>
+            Thêm sản phẩm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="filter-group">
+        <label>Phân loại:</label>
+        <select [(ngModel)]="selectedCategoryFilter" class="filter-select">
+          <option value="all">Tất cả</option>
+          <option *ngFor="let category of categories" [value]="category.slug">
+            {{category.name}}
+          </option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label>Tìm kiếm:</label>
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input 
+            type="text" 
+            [(ngModel)]="searchTerm" 
+            placeholder="Tìm theo tên hoặc mô tả..."
+            class="search-input">
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="products-table-container">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>Hình ảnh</th>
+            <th>Tên sản phẩm</th>
+            <th>Phân loại</th>
+            <th>Giá gốc</th>
+            <th>Giảm giá</th>
+            <th>Giá cuối</th>
+            <th>Đánh giá</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of filteredProducts" class="product-row">
+            <td>
+              <div class="product-image">
+                <img [src]="product.image" [alt]="product.name">
+              </div>
+            </td>
+            <td>
+              <div class="product-info">
+                <h4>{{product.name}}</h4>
+                <p>{{product.description}}</p>
+              </div>
+            </td>
+            <td>
+              <span class="category-badge">{{getCategoryName(product.category)}}</span>
+            </td>
+            <td>
+              <span class="price">{{formatPrice(product.price)}}</span>
+            </td>
+            <td>
+              <span class="discount" *ngIf="product.discount">{{product.discount}}%</span>
+              <span *ngIf="!product.discount">-</span>
+            </td>
+            <td>
+              <span class="final-price">{{formatPrice(product.finalPrice)}}</span>
+            </td>
+            <td>
+              <div class="rating">
+                <div class="stars">
+                  <i *ngFor="let filled of getStarArray(product.rating)" 
+                     class="fas fa-star"
+                     [class.filled]="filled">
+                  </i>
+                </div>
+                <span>{{product.rating}}/5</span>
+              </div>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-edit" (click)="openEditModal(product)">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-delete" (click)="deleteProduct(product)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="filteredProducts.length === 0" class="no-products">
+        <i class="fas fa-box-open"></i>
+        <h3>Không có sản phẩm nào</h3>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" *ngIf="showAddModal" (click)="closeModals()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Thêm sản phẩm mới</h2>
+      <button class="btn-close" (click)="closeModals()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form class="product-form" (ngSubmit)="addProduct()" #addForm="ngForm">
+      <div class="form-group">
+        <label>Phân loại sản phẩm *</label>
+        <select [(ngModel)]="productForm.category" name="category" required class="form-control">
+          <option value="">Chọn phân loại</option>
+          <option value="supplements">Thực Phẩm Bổ Sung</option>
+          <option value="equipment">Thiết Bị</option>
+          <option value="apparel">Trang Phục</option>
+          <option value="accessories">Phụ Kiện</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Hình ảnh sản phẩm *</label>
+        
+        <!-- File upload option -->
+        <div class="image-upload-section">
+          <div class="upload-options" 
+               (dragover)="onDragOver($event)"
+               (dragleave)="onDragLeave($event)"
+               (drop)="onDrop($event)">
+            <input 
+              type="file" 
+              #fileInput
+              (change)="onImageChange($event)"
+              accept="image/*"
+              class="file-input">
+            
+            <button 
+              type="button" 
+              class="btn-upload"
+              (click)="fileInput.click()">
+              <i class="fas fa-upload"></i>
+              Chọn hình từ máy tính
+            </button>
+            
+            <span>hoặc kéo thả file vào đây</span>
+            
+            <input 
+              type="url" 
+              [(ngModel)]="productForm.image" 
+              name="image" 
+              class="form-control"
+              placeholder="Nhập URL hình ảnh"
+              style="flex: 1;">
+          </div>
+          
+          <!-- Image preview -->
+          <div class="image-preview" *ngIf="productForm.image">
+            <img [src]="productForm.image" [alt]="productForm.name" class="preview-img">
+          </div>
+        </div>
+        
+        <!-- Sample images for quick selection -->
+        <div class="sample-images" style="margin-top: 0.5rem;">
+          <small style="color: #718096; margin-bottom: 0.5rem; display: block;">Hoặc chọn hình ảnh mẫu:</small>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button 
+              type="button" 
+              *ngFor="let imageUrl of sampleImages; let i = index"
+              (click)="useSampleImage(imageUrl)"
+              style="padding: 0.25rem 0.5rem; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 4px; cursor: pointer; font-size: 0.8rem;"
+              [style.background]="productForm.image === imageUrl ? 'var(--primary)' : '#f7fafc'"
+              [style.color]="productForm.image === imageUrl ? '#000' : '#718096'">
+              Mẫu {{i + 1}}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tên sản phẩm *</label>
+        <input 
+          type="text" 
+          [(ngModel)]="productForm.name" 
+          name="name" 
+          required 
+          class="form-control"
+          placeholder="Nhập tên sản phẩm">
+      </div>
+
+      <div class="form-group">
+        <label>Mô tả ngắn *</label>
+        <textarea 
+          [(ngModel)]="productForm.description" 
+          name="description" 
+          required 
+          class="form-control"
+          rows="3"
+          placeholder="Mô tả ngắn về sản phẩm"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Giới thiệu chi tiết *</label>
+        <textarea 
+          [(ngModel)]="productForm.content" 
+          name="content" 
+          required 
+          class="form-control"
+          rows="5"
+          placeholder="Giới thiệu chi tiết về sản phẩm"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Đánh giá số sao</label>
+        <div class="star-rating">
+          <i *ngFor="let star of [1,2,3,4,5]" 
+             class="fas fa-star"
+             [class.active]="star <= productForm.rating"
+             (click)="setRating(star)">
+          </i>
+          <span class="rating-text">{{productForm.rating}}/5</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Giá tiền (VNĐ) *</label>
+          <input 
+            type="number" 
+            [(ngModel)]="productForm.price" 
+            name="price" 
+            required 
+            min="0"
+            class="form-control"
+            placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Giảm giá (%)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="productForm.discount" 
+            name="discount" 
+            min="0"
+            max="100"
+            class="form-control"
+            placeholder="0">
+        </div>
+      </div>
+
+      <div class="price-preview" *ngIf="productForm.price > 0">
+        <div class="price-info">
+          <span class="label">Giá cuối:</span>
+          <span class="final-price">{{formatPrice(calculateFinalPrice(productForm.price, productForm.discount))}}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="closeModals()">Hủy</button>
+        <button type="submit" class="btn-primary" [disabled]="!addForm.valid || !isFormValid()">Thêm sản phẩm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeModals()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Chỉnh sửa sản phẩm</h2>
+      <button class="btn-close" (click)="closeModals()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form class="product-form" (ngSubmit)="updateProduct()">
+      <div class="form-group">
+        <label>Phân loại sản phẩm *</label>
+        <select [(ngModel)]="productForm.category" name="category" required class="form-control">
+          <option value="">Chọn phân loại</option>
+          <option value="supplements">Thực Phẩm Bổ Sung</option>
+          <option value="equipment">Thiết Bị</option>
+          <option value="apparel">Trang Phục</option>
+          <option value="accessories">Phụ Kiện</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Hình ảnh sản phẩm *</label>
+        
+        <!-- File upload option -->
+        <div class="image-upload-section">
+          <div class="upload-options"
+               (dragover)="onDragOver($event)"
+               (dragleave)="onDragLeave($event)"
+               (drop)="onDrop($event)">
+            <input 
+              type="file" 
+              #editFileInput
+              (change)="onImageChange($event)"
+              accept="image/*"
+              class="file-input">
+            
+            <button 
+              type="button" 
+              class="btn-upload"
+              (click)="editFileInput.click()">
+              <i class="fas fa-upload"></i>
+              Chọn hình từ máy tính
+            </button>
+            
+            <span>hoặc kéo thả file vào đây</span>
+            
+            <input 
+              type="url" 
+              [(ngModel)]="productForm.image" 
+              name="image" 
+              class="form-control"
+              placeholder="Nhập URL hình ảnh"
+              style="flex: 1;">
+          </div>
+          
+          <!-- Image preview -->
+          <div class="image-preview" *ngIf="productForm.image">
+            <img [src]="productForm.image" [alt]="productForm.name" class="preview-img">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tên sản phẩm *</label>
+        <input 
+          type="text" 
+          [(ngModel)]="productForm.name" 
+          name="name" 
+          required 
+          class="form-control"
+          placeholder="Nhập tên sản phẩm">
+      </div>
+
+      <div class="form-group">
+        <label>Mô tả ngắn *</label>
+        <textarea 
+          [(ngModel)]="productForm.description" 
+          name="description" 
+          required 
+          class="form-control"
+          rows="3"
+          placeholder="Mô tả ngắn về sản phẩm"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Giới thiệu chi tiết *</label>
+        <textarea 
+          [(ngModel)]="productForm.content" 
+          name="content" 
+          required 
+          class="form-control"
+          rows="5"
+          placeholder="Giới thiệu chi tiết về sản phẩm"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Đánh giá số sao</label>
+        <div class="star-rating">
+          <i *ngFor="let star of [1,2,3,4,5]" 
+             class="fas fa-star"
+             [class.active]="star <= productForm.rating"
+             (click)="setRating(star)">
+          </i>
+          <span class="rating-text">{{productForm.rating}}/5</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Giá tiền (VNĐ) *</label>
+          <input 
+            type="number" 
+            [(ngModel)]="productForm.price" 
+            name="price" 
+            required 
+            min="0"
+            class="form-control"
+            placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Giảm giá (%)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="productForm.discount" 
+            name="discount" 
+            min="0"
+            max="100"
+            class="form-control"
+            placeholder="0">
+        </div>
+      </div>
+
+      <div class="price-preview" *ngIf="productForm.price > 0">
+        <div class="price-info">
+          <span class="label">Giá cuối:</span>
+          <span class="final-price">{{formatPrice(calculateFinalPrice(productForm.price, productForm.discount))}}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="closeModals()">Hủy</button>
+        <button type="submit" class="btn-primary" [disabled]="!isFormValid()">Cập nhật</button>
+      </div>
+    </form>
+  </div>
+</div>

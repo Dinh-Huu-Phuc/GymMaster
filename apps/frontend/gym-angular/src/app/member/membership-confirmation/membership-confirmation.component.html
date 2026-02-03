@@ -1,0 +1,119 @@
+<div class="confirmation-page">
+  <div class="container">
+    
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Quay lại
+      </button>
+      <h1>Xác Nhận Thông Tin</h1>
+      <p class="subtitle">Vui lòng kiểm tra thông tin trước khi thanh toán</p>
+    </div>
+
+    <div class="content-wrapper">
+      
+      <!-- Selected Plan Card -->
+      @if (selectedPlan) {
+      <div class="plan-card">
+        <div class="card-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <h2>Gói Tập Đã Chọn</h2>
+        </div>
+        
+        <div class="card-body">
+          @if (selectedPlan.discountPercent && selectedPlan.discountPercent > 0) {
+          <div class="discount-badge">-{{selectedPlan.discountPercent}}% GIẢM GIÁ</div>
+          }
+          
+          <div class="plan-name">{{selectedPlan.name}}</div>
+          <div class="plan-description">{{selectedPlan.description}}</div>
+          
+          <div class="plan-price-section">
+            @if (selectedPlan.originalPrice && selectedPlan.discountPercent && selectedPlan.discountPercent > 0) {
+            <div class="original-price">{{formatPrice(selectedPlan.originalPrice)}}</div>
+            }
+            <div class="plan-price" [class.discounted]="selectedPlan.discountPercent && selectedPlan.discountPercent > 0">
+              {{formatPrice(selectedPlan.price)}}
+            </div>
+            <div class="plan-duration">Thời hạn: {{selectedPlan.durationDays}} ngày</div>
+          </div>
+
+          <div class="plan-features">
+            <h3>Tính năng bao gồm:</h3>
+            <ul>
+              @for (feature of getPlanFeatures(selectedPlan.features); track feature) {
+              <li>
+                <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                {{feature}}
+              </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- User Info Card -->
+      @if (userProfile) {
+      <div class="user-card">
+        <div class="card-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <h2>Thông Tin Của Bạn</h2>
+        </div>
+        
+        <div class="card-body">
+          <div class="info-row">
+            <span class="label">Họ và tên:</span>
+            <span class="value">{{userProfile.fullName}}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Email:</span>
+            <span class="value">{{userProfile.email}}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Số điện thoại:</span>
+            <span class="value">{{userProfile.phone}}</span>
+          </div>
+          
+          <div class="info-notice">
+            <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Nếu thông tin không chính xác, vui lòng cập nhật trước khi thanh toán</span>
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="btn-primary btn-full-width" (click)="confirmAndPay()" [disabled]="isLoading">
+          @if (isLoading) {
+          <div class="btn-spinner"></div>
+          <span>Đang xử lý...</span>
+          } @else {
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>Thanh Toán MoMo</span>
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

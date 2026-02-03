@@ -1,0 +1,350 @@
+<div class="admin-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+  
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>📰 Quản lý Bài viết</h1>
+      <p class="subtitle">Duyệt và quản lý bài viết từ người dùng</p>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card" [class.active]="selectedStatus === 'Pending'" (click)="selectStatus('Pending')">
+        <div class="stat-icon warning">⏳</div>
+        <div class="stat-info">
+          <h3>{{ pendingCount }}</h3>
+          <p>Chờ duyệt</p>
+        </div>
+      </div>
+
+      <div class="stat-card" [class.active]="selectedStatus === 'Approved'" (click)="selectStatus('Approved')">
+        <div class="stat-icon success">✅</div>
+        <div class="stat-info">
+          <h3>{{ approvedCount }}</h3>
+          <p>Đã duyệt</p>
+        </div>
+      </div>
+
+      <div class="stat-card" [class.active]="selectedStatus === 'Rejected'" (click)="selectStatus('Rejected')">
+        <div class="stat-icon danger">❌</div>
+        <div class="stat-info">
+          <h3>{{ rejectedCount }}</h3>
+          <p>Từ chối</p>
+        </div>
+      </div>
+
+      <div class="stat-card" [class.active]="selectedStatus === 'All'" (click)="selectStatus('All')">
+        <div class="stat-icon info">📊</div>
+        <div class="stat-info">
+          <h3>{{ posts.length }}</h3>
+          <p>Tất cả</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="content-card">
+      <div class="card-header">
+        <h2>{{ getStatusText(selectedStatus) }}</h2>
+        <span class="badge" [ngClass]="getStatusBadgeClass(selectedStatus)">
+          {{ filteredPosts.length }} bài viết
+        </span>
+      </div>
+
+      @if (isLoading) {
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Đang tải...</p>
+        </div>
+      }
+
+      @if (!isLoading && filteredPosts.length === 0) {
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>Không có bài viết nào</p>
+        </div>
+      }
+
+      @if (!isLoading && filteredPosts.length > 0) {
+        <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tiêu đề</th>
+              <th>Tác giả</th>
+              <th>Danh mục</th>
+              <th>Ngày tạo</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (post of filteredPosts; track post.id) {
+              <tr>
+                <td>
+                  <div class="post-title">
+                    <div class="post-thumbnail-wrapper">
+                      @if (post.imageUrl && post.imageUrl.trim()) {
+                        <img [src]="getImageUrl(post.imageUrl)" 
+                             alt="Post image" 
+                             class="post-thumbnail" 
+                             (error)="onImageError($event)">
+                      }
+                      <div class="post-thumbnail-placeholder" 
+                           [style.display]="!post.imageUrl || !post.imageUrl.trim() ? 'flex' : 'none'">
+                        <i class="fas fa-image"></i>
+                      </div>
+                    </div>
+                    <div>
+                      <strong>{{ post.title }}</strong>
+                      <p class="post-summary">{{ post.summary }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ post.author }}</td>
+                <td>
+                  <span class="category-badge">{{ post.category }}</span>
+                </td>
+                <td>{{ formatDate(post.createdAt) }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(post.status)">
+                    {{ getStatusText(post.status) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" (click)="viewPost(post)" title="Xem chi tiết">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    @if (post.status === 'Pending') {
+                      <button class="btn-icon success" 
+                              (click)="approvePost(post)" 
+                              title="Duyệt">
+                        <i class="fas fa-check"></i>
+                      </button>
+                      <button class="btn-icon danger" 
+                              (click)="rejectPost(post)" 
+                              title="Từ chối">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    }
+                    <button class="btn-icon danger" 
+                            (click)="deletePost(post)" 
+                            title="Xóa">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    </div>
+
+    <!-- All Posts Management Section -->
+    <div class="content-card" style="margin-top: 24px;">
+      <div class="card-header">
+        <h2>📋 Quản lý tất cả bài viết</h2>
+        <span class="badge badge-info">
+          {{ posts.length }} bài viết
+        </span>
+      </div>
+
+      @if (isLoading) {
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Đang tải...</p>
+        </div>
+      }
+
+      @if (!isLoading && posts.length === 0) {
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>Không có bài viết nào</p>
+        </div>
+      }
+
+      @if (!isLoading && posts.length > 0) {
+        <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tiêu đề</th>
+              <th>Tác giả</th>
+              <th>Danh mục</th>
+              <th>Ngày tạo</th>
+              <th>Trạng thái</th>
+              <th>Lượt xem</th>
+              <th>Lượt thích</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (post of posts; track post.id) {
+              <tr>
+                <td>
+                  <div class="post-title">
+                    <div class="post-thumbnail-wrapper">
+                      @if (post.imageUrl && post.imageUrl.trim()) {
+                        <img [src]="getImageUrl(post.imageUrl)" 
+                             alt="Post image" 
+                             class="post-thumbnail" 
+                             (error)="onImageError($event)">
+                      }
+                      <div class="post-thumbnail-placeholder" 
+                           [style.display]="!post.imageUrl || !post.imageUrl.trim() ? 'flex' : 'none'">
+                        <i class="fas fa-image"></i>
+                      </div>
+                    </div>
+                    <div>
+                      <strong>{{ post.title }}</strong>
+                      <p class="post-summary">{{ post.summary }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ post.author }}</td>
+                <td>
+                  <span class="category-badge">{{ post.category }}</span>
+                </td>
+                <td>{{ formatDate(post.createdAt) }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(post.status)">
+                    {{ getStatusText(post.status) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="view-count">
+                    <i class="fas fa-eye"></i> {{ post.viewCount || 0 }}
+                  </span>
+                </td>
+                <td>
+                  <span class="like-count">
+                    <i class="fas fa-heart"></i> {{ post.likeCount || 0 }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" (click)="viewPost(post)" title="Xem chi tiết">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn-icon danger" 
+                            (click)="deletePost(post)" 
+                            title="Xóa bài viết">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    </div>
+  </main>
+</div>
+
+<!-- Detail Modal -->
+@if (showDetailModal && selectedPost) {
+  <div class="modal-overlay" (click)="closeDetailModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <!-- Modal Header with gradient -->
+    <div class="modal-header-gradient">
+      <div class="modal-header-content">
+        <div class="post-status-badge" [ngClass]="getStatusBadgeClass(selectedPost.status)">
+          {{ getStatusText(selectedPost.status) }}
+        </div>
+        <button class="btn-close-modern" (click)="closeDetailModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <h2 class="modal-title">{{ selectedPost.title }}</h2>
+    </div>
+    
+    <!-- Featured Image (if available) -->
+    @if (selectedPost.imageUrl && selectedPost.imageUrl.trim()) {
+      <div class="post-featured-image">
+        <img [src]="getImageUrl(selectedPost.imageUrl)" 
+             [alt]="selectedPost.title"
+             (error)="onImageError($event)">
+        <div class="image-overlay"></div>
+      </div>
+    }
+
+    <!-- Modal Body -->
+    <div class="modal-body-modern">
+      <!-- Post Meta Info -->
+      <div class="post-meta-modern">
+        <div class="meta-item">
+          <div class="meta-icon">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="meta-text">
+            <span class="meta-label">Tác giả</span>
+            <span class="meta-value">{{ selectedPost.author }}</span>
+          </div>
+        </div>
+
+        <div class="meta-item">
+          <div class="meta-icon">
+            <i class="fas fa-folder"></i>
+          </div>
+          <div class="meta-text">
+            <span class="meta-label">Danh mục</span>
+            <span class="meta-value">{{ selectedPost.category }}</span>
+          </div>
+        </div>
+
+        <div class="meta-item">
+          <div class="meta-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="meta-text">
+            <span class="meta-label">Ngày tạo</span>
+            <span class="meta-value">{{ formatDate(selectedPost.createdAt) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post Summary -->
+      <div class="post-summary-box">
+        <h3><i class="fas fa-quote-left"></i> Tóm tắt</h3>
+        <p>{{ selectedPost.summary }}</p>
+      </div>
+
+      <!-- Post Content -->
+      <div class="post-content-modern">
+        <h3><i class="fas fa-file-alt"></i> Nội dung chi tiết</h3>
+        <div class="content-text" [innerHTML]="selectedPost.content"></div>
+      </div>
+    </div>
+
+    <!-- Modal Footer with Actions -->
+    <div class="modal-footer-modern">
+      <div class="footer-actions">
+        <button class="btn btn-secondary-modern" (click)="closeDetailModal()">
+          <i class="fas fa-arrow-left"></i>
+          Quay lại
+        </button>
+        
+        <div class="action-buttons-group">
+          @if (selectedPost.status === 'Pending') {
+            <button class="btn btn-danger-modern" 
+                    (click)="rejectPost(selectedPost); closeDetailModal()">
+              <i class="fas fa-times-circle"></i>
+              Từ chối
+            </button>
+            <button class="btn btn-success-modern" 
+                    (click)="approvePost(selectedPost); closeDetailModal()">
+              <i class="fas fa-check-circle"></i>
+              Duyệt bài
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+}

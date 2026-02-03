@@ -1,0 +1,409 @@
+<div class="pt-booking-container">
+  <!-- Header -->
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <span class="arrow">‹</span>
+    </button>
+    <div class="header-content">
+      <h1>ĐẶT LỊCH PERSONAL TRAINER</h1>
+      <p>Chọn huấn luyện viên phù hợp với mục tiêu của bạn</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'trainers'"
+      (click)="activeTab = 'trainers'">
+      <span>Huấn Luyện Viên</span>
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'bookings'"
+      (click)="activeTab = 'bookings'">
+      <span>Lịch Của Tôi</span>
+      @if (myBookings.length > 0) {
+        <span class="badge">{{myBookings.length}}</span>
+      }
+    </button>
+  </div>
+
+  <!-- Trainers Tab -->
+  @if (activeTab === 'trainers' && !showTrainerProfile) {
+    <div class="content">
+      @if (isLoading) {
+        <!-- Skeleton Loading -->
+        <div class="trainers-grid">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="trainer-card skeleton-card">
+              <div class="skeleton-image"></div>
+              <div class="trainer-info">
+                <div class="skeleton-line skeleton-title"></div>
+                <div class="skeleton-line skeleton-text"></div>
+                <div class="trainer-stats">
+                  <div class="skeleton-stat"></div>
+                  <div class="skeleton-stat"></div>
+                </div>
+                <div class="skeleton-line skeleton-text"></div>
+                <div class="skeleton-line skeleton-text"></div>
+                <div class="skeleton-button"></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!isLoading && trainers.length > 0) {
+        <div class="trainers-grid">
+          @for (trainer of trainers; track trainer.id) {
+            <div class="trainer-card" [class.unavailable]="!trainer.isAvailable" (click)="selectTrainer(trainer)">
+              <div class="trainer-image">
+                @if (trainer.imageUrl) {
+                  <img [src]="trainer.imageUrl" [alt]="trainer.name">
+                } @else {
+                  <div class="placeholder-image">
+                    <span class="placeholder-text">PT</span>
+                  </div>
+                }
+                @if (!trainer.isAvailable) {
+                  <div class="unavailable-badge">
+                    <span>Không có lịch</span>
+                  </div>
+                }
+              </div>
+
+              <div class="trainer-info">
+                <h3 class="trainer-name">{{trainer.name}}</h3>
+                <p class="trainer-specialty">
+                  {{trainer.specialization}}
+                </p>
+
+                <div class="trainer-stats">
+                  <div class="stat-item">
+                    <span class="stat-value">{{trainer.rating}}</span>
+                    <span class="stat-label">Đánh giá</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-value">{{trainer.yearsOfExperience}}</span>
+                    <span class="stat-label">Năm KN</span>
+                  </div>
+                </div>
+
+                <p class="trainer-bio">{{trainer.bio}}</p>
+
+                <button class="btn btn-primary" [disabled]="!trainer.isAvailable">
+                  @if (trainer.isAvailable) {
+                    <span>Đặt Lịch Ngay</span>
+                  } @else {
+                    <span>Không Có Lịch</span>
+                  }
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!isLoading && trainers.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon-box">
+            <span class="empty-text">PT</span>
+          </div>
+          <p>Chưa có huấn luyện viên nào</p>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Trainer Profile & Booking -->
+  @if (activeTab === 'trainers' && showTrainerProfile && selectedTrainer) {
+    <div class="trainer-profile-container">
+      <button class="back-to-list-btn" (click)="closeTrainerProfile()">
+        <span class="arrow">‹</span>
+        <span>Quay lại danh sách</span>
+      </button>
+
+      <div class="profile-layout">
+        <!-- Left: Trainer Profile -->
+        <div class="profile-section">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-image">
+                @if (selectedTrainer.imageUrl) {
+                  <img [src]="selectedTrainer.imageUrl" [alt]="selectedTrainer.name">
+                } @else {
+                  <div class="placeholder-image-large">
+                    <span class="placeholder-text-large">PT</span>
+                  </div>
+                }
+              </div>
+              <div class="profile-title">
+                <h2>{{selectedTrainer.name}}</h2>
+                <p class="specialization-large">
+                  {{selectedTrainer.specialization}}
+                </p>
+              </div>
+            </div>
+
+            <div class="profile-stats">
+              <div class="stat-box">
+                <div>
+                  <span class="stat-value">{{selectedTrainer.rating}}</span>
+                  <span class="stat-label">Đánh giá</span>
+                </div>
+              </div>
+              <div class="stat-box">
+                <div>
+                  <span class="stat-value">{{selectedTrainer.yearsOfExperience}}</span>
+                  <span class="stat-label">Năm KN</span>
+                </div>
+              </div>
+              <div class="stat-box">
+                <div>
+                  <span class="stat-value">{{selectedTrainer.isAvailable ? 'Có' : 'Không'}}</span>
+                  <span class="stat-label">Sẵn sàng</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-bio">
+              <h3>Giới thiệu</h3>
+              <p>{{selectedTrainer.bio}}</p>
+            </div>
+
+            <div class="profile-specialties">
+              <h3>Chuyên môn</h3>
+              <div class="specialty-tags">
+                <span class="specialty-tag">{{selectedTrainer.specialization}}</span>
+                <span class="specialty-tag">Tư vấn dinh dưỡng</span>
+                <span class="specialty-tag">Lập kế hoạch tập luyện</span>
+              </div>
+            </div>
+
+            <div class="profile-achievements">
+              <h3>Thành tích</h3>
+              <ul>
+                <li>{{selectedTrainer.yearsOfExperience}} năm kinh nghiệm huấn luyện</li>
+                <li>Chứng chỉ huấn luyện viên quốc tế</li>
+                <li>Đánh giá {{selectedTrainer.rating}}/5 từ học viên</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Booking Schedule -->
+        <div class="booking-section">
+          <div class="booking-card">
+            <div class="booking-header">
+              <h3>Chọn Lịch Tập</h3>
+              <p>Chọn ngày và khung giờ phù hợp với bạn</p>
+            </div>
+
+            <!-- Date Picker -->
+            <div class="date-picker">
+              <label>Chọn ngày:</label>
+              <input 
+                type="date" 
+                [(ngModel)]="selectedDate"
+                [min]="getTodayDate()"
+                (change)="onDateChange()">
+            </div>
+
+            <!-- Time Slots -->
+            <div class="time-slots-section">
+              <h4>Khung giờ rảnh</h4>
+
+              @if (isLoadingSlots) {
+                <div class="loading-slots">
+                  <div class="spinner-box"></div>
+                  <p>Đang tải lịch...</p>
+                </div>
+              }
+
+              @if (!isLoadingSlots && availableSlots.length === 0) {
+                <div class="no-slots">
+                  <div class="empty-icon-box">
+                    <span class="empty-text">X</span>
+                  </div>
+                  <p>Không có lịch trong ngày này</p>
+                </div>
+              }
+
+              @if (!isLoadingSlots && availableSlots.length > 0) {
+                <div class="time-slots-grid">
+                  @for (slot of availableSlots; track $index) {
+                    <button 
+                      class="time-slot"
+                      [class.selected]="selectedSlot === slot"
+                      [class.unavailable]="!slot.isAvailable"
+                      [class.past-time]="slot.isPastTime"
+                      [disabled]="!slot.isAvailable"
+                      (click)="selectSlot(slot)">
+                      <span class="time">{{formatTime(slot.startTime)}} - {{formatTime(slot.endTime)}}</span>
+                      <span class="status">
+                        @if (slot.isPastTime) {
+                          Hết giờ
+                        } @else if (slot.isAvailable) {
+                          Trống
+                        } @else {
+                          Đã đặt
+                        }
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Notes -->
+            @if (selectedSlot) {
+              <div class="booking-notes">
+                <label>Ghi chú (tùy chọn):</label>
+                <textarea 
+                  [(ngModel)]="notes"
+                  placeholder="Mục tiêu tập luyện, yêu cầu đặc biệt, vấn đề sức khỏe cần lưu ý..."
+                  rows="4"></textarea>
+              </div>
+
+              <!-- Booking Summary -->
+              <div class="booking-summary">
+                <h4>Thông tin đặt lịch</h4>
+                <div class="summary-item">
+                  <span class="label">Huấn luyện viên:</span>
+                  <span class="value">{{selectedTrainer.name}}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Ngày tập:</span>
+                  <span class="value">{{formatDate(selectedDate)}}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Giờ tập:</span>
+                  <span class="value">{{formatTime(selectedSlot.startTime)}} - {{formatTime(selectedSlot.endTime)}}</span>
+                </div>
+              </div>
+
+              <button class="confirm-booking-btn" (click)="confirmBooking()">
+                Xác Nhận Đặt Lịch
+              </button>
+            }
+
+            @if (!selectedSlot && !isLoadingSlots && availableSlots.length > 0) {
+              <div class="select-slot-hint">
+                <p>Vui lòng chọn khung giờ để tiếp tục</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- My Bookings Tab -->
+  @if (activeTab === 'bookings') {
+    <div class="content">
+      @if (myBookings.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon-box">
+            <span class="empty-text">0</span>
+          </div>
+          <p>Bạn chưa có lịch đặt nào</p>
+          <button class="primary-btn" (click)="activeTab = 'trainers'">
+            Đặt lịch ngay
+          </button>
+        </div>
+      }
+
+      @if (myBookings.length > 0) {
+        <div class="bookings-list">
+          @for (booking of myBookings; track booking.id) {
+            <div class="booking-card">
+              <div class="booking-header">
+                <div class="booking-trainer">
+                  <div class="trainer-avatar-small">
+                    <span class="avatar-text">PT</span>
+                  </div>
+                  <div>
+                    <h3>{{booking.trainerName}}</h3>
+                    <p class="booking-date">
+                      {{formatDate(booking.bookingDate)}}
+                    </p>
+                  </div>
+                </div>
+                <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+                  {{getStatusText(booking.status)}}
+                </span>
+              </div>
+
+              <div class="booking-details">
+                <div class="detail">
+                  <span class="detail-label">Giờ:</span>
+                  <span>{{formatTime(booking.startTime)}} - {{formatTime(booking.endTime)}}</span>
+                </div>
+                @if (booking.notes) {
+                  <div class="detail">
+                    <span class="detail-label">Ghi chú:</span>
+                    <span>{{booking.notes}}</span>
+                  </div>
+                }
+              </div>
+
+              @if (booking.status === 'Pending' || booking.status === 'Confirmed') {
+                @if (canCancelBooking(booking)) {
+                  <button class="cancel-btn" (click)="cancelBooking(booking.id)">
+                    Hủy lịch
+                  </button>
+                } @else {
+                  <div class="cannot-cancel-note">
+                    Chỉ có thể hủy trước 2 giờ
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Cancel Booking Modal -->
+@if (showCancelModal) {
+  <div class="cancel-modal-overlay" (click)="closeCancelModal()">
+    <div class="cancel-modal" (click)="$event.stopPropagation()">
+      <button class="modal-close-btn" (click)="closeCancelModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      
+      <div class="modal-icon">
+        <i class="fas fa-exclamation-circle"></i>
+      </div>
+      
+      <h3>Hủy Lịch Tập</h3>
+      <p class="modal-subtitle">Vui lòng cho chúng tôi biết lý do bạn muốn hủy lịch</p>
+      
+      <div class="modal-form">
+        <label>
+          <i class="fas fa-comment-dots"></i>
+          Lý do hủy lịch:
+        </label>
+        <textarea 
+          [(ngModel)]="cancelReason"
+          placeholder="Ví dụ: Bận việc đột xuất, không sắp xếp được thời gian..."
+          rows="4"
+          autofocus></textarea>
+      </div>
+      
+      <div class="modal-buttons">
+        <button class="btn-cancel-action" (click)="closeCancelModal()">
+          <i class="fas fa-arrow-left"></i>
+          Quay lại
+        </button>
+        <button class="btn-confirm-cancel" (click)="confirmCancelBooking()">
+          <i class="fas fa-check"></i>
+          Xác nhận hủy
+        </button>
+      </div>
+    </div>
+  </div>
+}

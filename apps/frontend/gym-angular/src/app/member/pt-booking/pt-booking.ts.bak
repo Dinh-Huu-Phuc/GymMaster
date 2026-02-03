@@ -1,0 +1,529 @@
+import { Component, OnInit, inject, PLATFORM_ID, Inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { PTBookingService, Trainer, PTBooking, AvailableSlot } from '../../core/services/pt-booking.service';
+import { ToastService } from '../../core/services/toast';
+
+@Component({
+  selector: 'app-pt-booking',
+  imports: [CommonModule, FormsModule],
+  templateUrl: './pt-booking.html',
+  styleUrl: './pt-booking.css',
+})
+export class PtBookingComponent implements OnInit {
+  private ptService = inject(PTBookingService);
+  private toastService = inject(ToastService);
+  private router = inject(Router);
+  private http = inject(HttpClient);
+
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+
+  showCancelModal = false;
+  cancelBookingId: number | null = null;
+  cancelReason = '';
+
+  trainers: Trainer[] = [];
+  myBookings: PTBooking[] = [];
+  availableSlots: AvailableSlot[] = [];
+  
+  selectedTrainer: Trainer | null = null;
+  selectedDate: string = '';
+  selectedSlot: AvailableSlot | null = null;
+  notes: string = '';
+  
+  isLoading = false; // Start with false, will be set to true only if no cache
+  isLoadingSlots = false;
+  showTrainerProfile = false;
+  activeTab: 'trainers' | 'bookings' = 'trainers';
+  
+  // Days of week for schedule display
+  daysOfWeek = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
+  selectedDayIndex = 0;
+
+  // Expose localStorage for template
+  localStorage = typeof window !== 'undefined' ? window.localStorage : null;
+  
+  // Helper to get token
+  getToken(): string | null {
+    return isPlatformBrowser(this.platformId) ? localStorage.getItem('gym_token') : null;
+  }
+
+  ngOnInit(): void {
+    console.log('🚀 PT Booking component initialized');
+    console.log('🔍 Platform ID:', this.platformId);
+    console.log('🔍 Is Browser:', isPlatformBrowser(this.platformId));
+    
+    this.selectedDate = this.getTodayDate();
+    
+    // Load trainers immediately
+    this.loadCachedTrainers();
+    this.loadTrainers();
+    
+    // Only load bookings in browser environment
+    if (isPlatformBrowser(this.platformId)) {
+      // Use multiple checks to ensure localStorage is ready
+      this.initializeBookings();
+    } else {
+      console.log('⚠️ Not in browser, skipping bookings initialization');
+    }
+  }
+
+  private initializeBookings(): void {
+    // Try immediately
+    this.tryLoadBookings();
+    
+    // Also try after a delay as backup
+    setTimeout(() => {
+      console.log('🔄 Retry loading bookings after delay...');
+      this.tryLoadBookings();
+    }, 500);
+  }
+
+  private tryLoadBookings(): void {
+    try {
+      // Use correct token key from AuthService
+      const token = localStorage.getItem('gym_token'); // Changed from 'token' to 'gym_token'
+      const userStr = localStorage.getItem('gym_user');
+      
+      console.log('🔑 Token check:', token ? `Found (length: ${token.length})` : 'Not found');
+      console.log('👤 User data:', userStr ? 'Found' : 'Not found');
+      
+      if (token && token.length > 0) {
+        console.log('✅ Valid token found, loading bookings...');
+        this.loadCachedBookings();
+        this.loadMyBookings();
+      } else {
+        console.log('⚠️ No valid token found');
+        console.log('💡 Please login to see your bookings');
+      }
+    } catch (error) {
+      console.error('❌ Error accessing localStorage:', error);
+    }
+  }
+
+  private loadCachedTrainers(): void {
+    const cached = localStorage.getItem('trainers_cache');
+    if (cached) {
+      try {
+        const data = JSON.parse(cached);
+        const cacheTime = data.timestamp;
+        const now = Date.now();
+        
+        // Cache valid for 5 minutes
+        if (now - cacheTime < 5 * 60 * 1000) {
+          this.trainers = data.trainers;
+          this.isLoading = false;
+          console.log('✅ Loaded trainers from cache:', this.trainers.length);
+        } else {
+          console.log('⚠️ Cache expired, will load from API');
+          this.isLoading = true;
+        }
+      } catch (e) {
+        console.error('Failed to load cached trainers:', e);
+        this.isLoading = true;
+      }
+    } else {
+      console.log('⚠️ No cached trainers found');
+      this.isLoading = true;
+    }
+  }
+
+  private loadCachedBookings(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      console.log('⚠️ Not in browser, cannot load cached bookings');
+      return;
+    }
+    
+    const cached = localStorage.getItem('my_bookings_cache');
+    console.log('📦 Checking bookings cache:', cached ? 'Found' : 'Not found');
+    
+    if (cached) {
+      try {
+        const data = JSON.parse(cached);
+        const cacheTime = data.timestamp;
+        const now = Date.now();
+        const ageSeconds = Math.floor((now - cacheTime) / 1000);
+        
+        console.log(`📦 Cache age: ${ageSeconds} seconds (${Math.floor(ageSeconds / 60)} minutes)`);
+        
+        // Cache valid for 10 minutes (increased to persist across reloads)
+        if (now - cacheTime < 10 * 60 * 1000) {
+          this.myBookings = data.bookings;
+          console.log('✅ Loaded bookings from cache:', this.myBookings.length);
+          console.log('📋 Bookings:', this.myBookings);
+        } else {
+          console.log('⚠️ Bookings cache expired');
+        }
+      } catch (e) {
+        console.error('❌ Failed to load cached bookings:', e);
+      }
+    } else {
+      console.log('⚠️ No cached bookings found');
+    }
+  }
+
+  loadTrainers(): void {
+    console.log('🔄 Loading trainers from API...');
+    
+    this.ptService.getTrainers().subscribe({
+      next: (data) => {
+        console.log('✅ Trainers loaded successfully:', data);
+        console.log('✅ Number of trainers:', data.length);
+        this.trainers = [...data];
+        this.isLoading = false;
+        
+        // Cache trainers
+        localStorage.setItem('trainers_cache', JSON.stringify({
+          trainers: data,
+          timestamp: Date.now()
+        }));
+        console.log('💾 Trainers cached');
+      },
+      error: (err) => {
+        console.error('❌ Error loading trainers:', err);
+        console.error('❌ Error details:', err.message, err.status);
+        
+        // If we have cached data, keep using it
+        if (this.trainers.length === 0) {
+          this.trainers = [];
+        }
+        this.isLoading = false;
+        this.toastService.showError('Không thể tải danh sách huấn luyện viên');
+      }
+    });
+  }
+
+  loadMyBookings(): void {
+    console.log('🔄 Loading my bookings from API...');
+    this.ptService.getMyBookings().subscribe({
+      next: (data) => {
+        console.log('✅ Bookings loaded successfully from API');
+        console.log('📊 Number of bookings:', data.length);
+        console.log('📋 Bookings data:', data);
+        
+        this.myBookings = data;
+        
+        // Cache bookings
+        if (isPlatformBrowser(this.platformId)) {
+          const cacheData = {
+            bookings: data,
+            timestamp: Date.now()
+          };
+          localStorage.setItem('my_bookings_cache', JSON.stringify(cacheData));
+          console.log('💾 Bookings cached successfully');
+          console.log('💾 Cache data:', cacheData);
+        }
+
+        // If we have bookings and just loaded the page, show them
+        if (data.length > 0 && this.activeTab === 'trainers') {
+          console.log('📌 Found bookings, but staying on trainers tab (user can switch manually)');
+        }
+      },
+      error: (err) => {
+        console.error('❌ Error loading bookings from API');
+        console.error('❌ Error details:', err);
+        console.error('❌ Status:', err.status);
+        console.error('❌ Message:', err.message);
+        // Keep cached data if available
+      }
+    });
+  }
+
+  selectTrainer(trainer: Trainer): void {
+    if (!trainer.isAvailable) return;
+    
+    console.log('🎯 Selected trainer:', trainer.name, 'ID:', trainer.id);
+    this.selectedTrainer = trainer;
+    this.showTrainerProfile = true;
+    
+    // Set today's date
+    this.selectedDate = this.getTodayDate();
+    console.log('📅 Selected date:', this.selectedDate);
+    
+    // Generate default slots immediately (8AM-8PM)
+    this.generateDefaultSlots();
+    
+    // Then load real availability from API in background
+    this.loadAvailableSlots();
+  }
+
+  private generateDefaultSlots(): void {
+    // Generate 12 slots from 8AM to 8PM
+    const slots: AvailableSlot[] = [];
+    const now = new Date();
+    const selectedDateObj = new Date(this.selectedDate);
+    const isToday = selectedDateObj.toDateString() === now.toDateString();
+    
+    for (let hour = 8; hour < 20; hour++) {
+      let isAvailable = true;
+      let isPastTime = false;
+      
+      // If today, check if slot time has passed
+      if (isToday) {
+        const currentHour = now.getHours();
+        
+        // Slot is past if the hour has passed or we're currently in it
+        if (hour <= currentHour) {
+          isAvailable = false;
+          isPastTime = true;
+        }
+      }
+      
+      slots.push({
+        date: this.selectedDate,
+        startTime: `${hour.toString().padStart(2, '0')}:00:00`,
+        endTime: `${(hour + 1).toString().padStart(2, '0')}:00:00`,
+        isAvailable: isAvailable,
+        isPastTime: isPastTime // Add flag to distinguish past time from booked
+      } as any);
+    }
+    
+    this.availableSlots = slots;
+    this.isLoadingSlots = false;
+    console.log('✅ Generated', slots.length, 'slots (filtered by current time)');
+  }
+
+  closeTrainerProfile(): void {
+    this.showTrainerProfile = false;
+    this.selectedTrainer = null;
+    this.selectedSlot = null;
+    this.notes = '';
+    this.availableSlots = [];
+  }
+
+  loadAvailableSlots(): void {
+    if (!this.selectedTrainer || !this.selectedDate) {
+      console.warn('⚠️ Cannot load slots: missing trainer or date');
+      return;
+    }
+
+    console.log('🔄 Loading real availability from API...');
+    
+    const apiUrl = `http://localhost:5171/api/PTBooking/available-slots/${this.selectedTrainer.id}?date=${this.selectedDate}`;
+    
+    // Load in background, don't show loading spinner
+    this.http.get<AvailableSlot[]>(apiUrl).subscribe({
+      next: (data) => {
+        console.log('✅ Real availability loaded:', data.length, 'slots');
+        
+        // Merge API data with isPastTime flags from default slots
+        const now = new Date();
+        const selectedDateObj = new Date(this.selectedDate);
+        const isToday = selectedDateObj.toDateString() === now.toDateString();
+        
+        const mergedSlots = data.map(slot => {
+          let isPastTime = false;
+          
+          if (isToday) {
+            const slotHour = parseInt(slot.startTime.split(':')[0]);
+            const currentHour = now.getHours();
+            
+            if (slotHour <= currentHour) {
+              isPastTime = true;
+              slot.isAvailable = false; // Override API if time has passed
+            }
+          }
+          
+          return {
+            ...slot,
+            isPastTime
+          };
+        });
+        
+        this.availableSlots = mergedSlots;
+      },
+      error: (err) => {
+        console.error('❌ Failed to load real availability:', err.status);
+        // Keep default slots if API fails
+        console.log('ℹ️ Using default slots');
+      }
+    });
+  }
+
+  onDateChange(): void {
+    this.selectedSlot = null;
+    // Generate default slots first
+    this.generateDefaultSlots();
+    // Then load real data
+    this.loadAvailableSlots();
+  }
+
+  selectSlot(slot: AvailableSlot): void {
+    if (!slot.isAvailable) return;
+    this.selectedSlot = slot;
+  }
+
+  confirmBooking(): void {
+    if (!this.selectedTrainer || !this.selectedSlot) {
+      this.toastService.showError('Vui lòng chọn khung giờ');
+      return;
+    }
+
+    const booking = {
+      trainerId: this.selectedTrainer.id,
+      bookingDate: this.selectedDate,
+      startTime: this.selectedSlot.startTime,
+      endTime: this.selectedSlot.endTime,
+      notes: this.notes
+    };
+
+    this.ptService.createBooking(booking).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Đặt lịch thành công!');
+        this.closeTrainerProfile();
+        this.loadMyBookings(); // Reload and cache bookings
+        this.activeTab = 'bookings';
+      },
+      error: () => {
+        this.toastService.showError('Không thể đặt lịch. Vui lòng thử lại.');
+      }
+    });
+  }
+
+  cancelBooking(id: number): void {
+    // Find the booking to check time
+    const booking = this.myBookings.find(b => b.id === id);
+    if (!booking) return;
+    
+    // Check if can cancel (at least 2 hours before)
+    if (!this.canCancelBooking(booking)) {
+      // Calculate exact time difference for better error message
+      const bookingDate = new Date(booking.bookingDate);
+      const [hours, minutes] = booking.startTime.split(':').map(Number);
+      bookingDate.setHours(hours, minutes, 0, 0);
+      
+      const now = new Date();
+      const diffMs = bookingDate.getTime() - now.getTime();
+      const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+      const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+      
+      this.toastService.showError(
+        `Chỉ có thể hủy lịch trước 2 giờ! Còn ${diffHours}h ${diffMinutes}m nữa mới đến giờ tập.`
+      );
+      return;
+    }
+    
+    // Show modal instead of prompt
+    this.cancelBookingId = id;
+    this.cancelReason = '';
+    this.showCancelModal = true;
+  }
+
+  confirmCancelBooking(): void {
+    if (!this.cancelReason || this.cancelReason.trim() === '') {
+      this.toastService.showError('Vui lòng nhập lý do hủy lịch');
+      return;
+    }
+
+    if (!this.cancelBookingId) return;
+
+    // Call API to cancel
+    this.ptService.cancelBooking(this.cancelBookingId).subscribe({
+      next: () => {
+        this.toastService.showSuccess(`Đã hủy lịch. Lý do: ${this.cancelReason}`);
+        this.loadMyBookings(); // Reload and cache bookings
+        this.closeCancelModal();
+      },
+      error: () => {
+        this.toastService.showError('Không thể hủy lịch');
+      }
+    });
+  }
+
+  closeCancelModal(): void {
+    this.showCancelModal = false;
+    this.cancelBookingId = null;
+    this.cancelReason = '';
+  }
+
+  canCancelBooking(booking: PTBooking): boolean {
+    try {
+      // Parse booking date and time
+      const bookingDate = new Date(booking.bookingDate);
+      const [hours, minutes] = booking.startTime.split(':').map(Number);
+      
+      // Set the time on the booking date
+      bookingDate.setHours(hours, minutes, 0, 0);
+      
+      // Get current time
+      const now = new Date();
+      
+      // Calculate difference in milliseconds
+      const diffMs = bookingDate.getTime() - now.getTime();
+      const diffHours = diffMs / (1000 * 60 * 60);
+      
+      console.log('🕐 Cancel check:', {
+        bookingDate: bookingDate.toLocaleString('vi-VN'),
+        now: now.toLocaleString('vi-VN'),
+        diffHours: diffHours.toFixed(2),
+        canCancel: diffHours >= 2
+      });
+      
+      return diffHours >= 2;
+    } catch (error) {
+      console.error('Error checking cancel eligibility:', error);
+      return false;
+    }
+  }
+
+  forceReloadBookings(): void {
+    console.log('🔄 Force reloading bookings...');
+    // Clear cache
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('my_bookings_cache');
+      console.log('🗑️ Cache cleared');
+    }
+    // Reload from API
+    this.loadMyBookings();
+  }
+
+  closeSlotsModal(): void {
+    this.showTrainerProfile = false;
+    this.selectedTrainer = null;
+    this.selectedSlot = null;
+    this.notes = '';
+  }
+
+  goBack(): void {
+    this.router.navigate(['/member/dashboard']);
+  }
+
+  getTodayDate(): string {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  formatTime(time: string): string {
+    return time.substring(0, 5);
+  }
+
+  formatDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('vi-VN', { 
+      day: '2-digit', 
+      month: '2-digit', 
+      year: 'numeric' 
+    });
+  }
+
+  getStatusClass(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'Pending': 'status-pending',
+      'Confirmed': 'status-confirmed',
+      'Cancelled': 'status-cancelled',
+      'Completed': 'status-completed'
+    };
+    return statusMap[status] || 'status-pending';
+  }
+
+  getStatusText(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'Pending': 'Chờ xác nhận',
+      'Confirmed': 'Đã xác nhận',
+      'Cancelled': 'Đã hủy',
+      'Completed': 'Hoàn thành'
+    };
+    return statusMap[status] || status;
+  }
+}

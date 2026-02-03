@@ -1,0 +1,137 @@
+<div class="scanner-container">
+  <!-- Loading State - Minimal -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Scanner Active - Full Screen Camera -->
+  <div *ngIf="!isLoading && !scannedUser && !errorMessage" class="scanner-active">
+    <div class="video-container">
+      <video #video autoplay muted playsinline></video>
+      <canvas #canvas class="overlay-canvas"></canvas>
+      
+      <!-- Overlay UI - GymMaster Style -->
+      <div class="overlay-ui">
+        <!-- Top Pose Tabs - 2 Angles -->
+        <div class="pose-tabs">
+          <div class="pose-tab" [class.active]="currentAngleNeeded === 'center'" [class.completed]="capturedAngles['center']">
+            <span class="tab-icon">👤</span>
+            <span class="tab-text">THẲNG</span>
+            @if (capturedAngles['center']) {
+              <span class="check">✓</span>
+            }
+          </div>
+          <div class="pose-tab" [class.active]="currentAngleNeeded === 'side'" [class.completed]="capturedAngles['side']">
+            <span class="tab-icon">↔️</span>
+            <span class="tab-text">NGHIÊNG</span>
+            @if (capturedAngles['side']) {
+              <span class="check">✓</span>
+            }
+          </div>
+        </div>
+
+        <!-- Center Validation Tooltip -->
+        <div class="validation-tooltip" 
+             [class.success]="anglesDetected.size >= REQUIRED_ANGLES" 
+             [class.error]="statusMessage.includes('❌')"
+             [class.neutral]="!statusMessage.includes('❌') && anglesDetected.size < REQUIRED_ANGLES">
+          {{ statusMessage }}
+        </div>
+
+        <!-- Bottom Section -->
+        <div class="bottom-section">
+          <!-- Hold Progress Bar -->
+          @if (currentBestMatch && consecutiveCorrectFrames > 0 && !isProcessing) {
+            <div class="hold-progress-container">
+              <div class="progress-label">Đang xác thực...</div>
+              <div class="hold-progress-bar">
+                <div class="hold-progress-fill" [style.width.%]="holdProgress"></div>
+              </div>
+            </div>
+          }
+
+          <!-- Mode Toggle Button -->
+          <button class="btn-toggle-mode" (click)="toggleMode()" [disabled]="isProcessing">
+            <span class="mode-icon">{{ isStaffMode ? '👔' : '👤' }}</span>
+            {{ isStaffMode ? 'STAFF MODE' : 'USER MODE' }}
+          </button>
+
+          <!-- Reload Button -->
+          <button class="btn-reload" (click)="reloadFaces()" [disabled]="isProcessing">
+            <span class="reload-icon">🔄</span>
+            TẢI LẠI DỮ LIỆU
+          </button>
+        </div>
+      </div>
+      
+      <div class="scan-frame" [class.scanning]="isScanning && !isProcessing"></div>
+      
+      <!-- Scanning Line Animation -->
+      <div class="scan-line" *ngIf="isScanning && !isProcessing"></div>
+      
+      <!-- Processing Overlay -->
+      <div class="processing-overlay" *ngIf="isProcessing">
+        <div class="processing-content">
+          <div class="processing-spinner"></div>
+          <h3>{{ statusMessage }}</h3>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="scanProgress"></div>
+          </div>
+          <p>{{ scanProgress }}%</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div *ngIf="scannedUser" class="success-container">
+    <div class="success-icon">✅</div>
+    <h1>Check-in Thành Công!</h1>
+    
+    <div class="user-card">
+      <div class="user-avatar">
+        <img *ngIf="scannedUser.avatarUrl" [src]="scannedUser.avatarUrl" alt="Avatar">
+        <div *ngIf="!scannedUser.avatarUrl" class="avatar-placeholder">
+          {{ scannedUser.fullName.charAt(0) }}
+        </div>
+      </div>
+      
+      <div class="user-info">
+        <h2>{{ scannedUser.fullName }}</h2>
+        <div class="info-row">
+          <span class="label">Mã thẻ:</span>
+          <span class="value">{{ scannedUser.membershipId }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Loại thẻ:</span>
+          <span class="value membership-type">{{ scannedUser.membershipType }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Thời gian:</span>
+          <span class="value">{{ scannedUser.checkinTime | date:'HH:mm:ss dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="welcome-message">
+      <h3>Chào mừng bạn đến với GymMaster! 💪</h3>
+      <p>Chúc bạn có buổi tập luyện hiệu quả!</p>
+      <p class="auto-reset-message">Tự động quét người tiếp theo sau <strong>{{ autoResetCountdown }}</strong> giây...</p>
+    </div>
+
+    <button class="continue-btn" (click)="resetScanner()">
+      ➡️ Quét Ngay
+    </button>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="error-container">
+    <div class="error-icon">❌</div>
+    <h2>Có Lỗi Xảy Ra</h2>
+    <p class="error-message">{{ errorMessage }}</p>
+    
+    <button class="retry-btn" (click)="resetScanner()">
+      Thử Lại
+    </button>
+  </div>
+</div>

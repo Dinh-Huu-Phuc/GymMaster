@@ -1,0 +1,138 @@
+<div class="chat-page">
+  <div class="chat-card">
+    <!-- Header -->
+    <div class="chat-header" #headerContainer>
+      <div class="header-left">
+        <div class="avatar-bot" #avatarBot>
+          <i class="fas fa-robot"></i>
+          <!-- Scanline overlay for thinking state -->
+          <div class="avatar-scanline"></div>
+        </div>
+        <div class="header-info">
+          <h2 class="header-title">GYM AI HỖ TRỢ</h2>
+          <div class="status-online">
+            <span class="status-dot" [class.state-active]="currentBotState !== 'idle'"></span>
+            <span class="status-text">{{ currentBotState === 'idle' ? 'Đang hoạt động' : 
+                                         currentBotState === 'listening' ? 'Đang lắng nghe...' :
+                                         currentBotState === 'thinking' ? 'Đang suy nghĩ...' :
+                                         currentBotState === 'speaking' ? 'Đang trả lời...' :
+                                         'Đang nhập...' }}</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-delete" (click)="clearChat()" title="Xóa lịch sử chat">
+        <i class="fas fa-trash-alt"></i>
+      </button>
+    </div>
+
+    <!-- Suggestions -->
+    @if (sampleQuestions && sampleQuestions.length > 0) {
+      <div class="suggestions-bar">
+        @for (question of sampleQuestions; track question) {
+          <button 
+            class="suggestion-chip"
+            (click)="sendSampleQuestion(question)"
+            [disabled]="isLoading">
+            {{ question }}
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Messages -->
+    <div class="messages-area" #chatContainer>
+      @for (message of messages; track message.timestamp) {
+        <div class="message-row" [class.message-user]="message.type === 'user'" [class.message-bot]="message.type === 'bot'">
+          @if (message.type === 'bot') {
+            <div class="avatar-small">
+              <i class="fas fa-robot"></i>
+            </div>
+          }
+          <div class="bubble-wrapper">
+            <div class="bubble" markdown [data]="message.text"></div>
+            
+            @if (message.recommendedProducts && message.recommendedProducts.length > 0) {
+              <div class="products-section">
+                <div class="products-header">
+                  <i class="fas fa-shopping-bag"></i>
+                  <span>Sản phẩm gợi ý</span>
+                </div>
+                <div class="products-list">
+                  @for (product of message.recommendedProducts; track product.id) {
+                    <div class="product-item" [routerLink]="['/store']" [queryParams]="{productId: product.id}">
+                      <div class="product-img">
+                        <img [src]="product.imageUrl || 'assets/placeholder-product.jpg'" [alt]="product.name">
+                        @if (product.averageRating > 0) {
+                          <div class="product-badge">
+                            <i class="fas fa-star"></i>
+                            <span>{{product.averageRating.toFixed(1)}}</span>
+                          </div>
+                        }
+                      </div>
+                      <div class="product-body">
+                        <h5 class="product-title">{{product.name}}</h5>
+                        <p class="product-desc">{{product.description}}</p>
+                        <div class="product-bottom">
+                          <span class="product-price">{{formatPrice(product.basePrice)}}</span>
+                          <button class="product-btn">
+                            <i class="fas fa-eye"></i>
+                            Xem
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            
+            <span class="timestamp">{{ message.timestamp | date:'HH:mm' }}</span>
+          </div>
+          @if (message.type === 'user') {
+            <div class="avatar-small">
+              <i class="fas fa-user"></i>
+            </div>
+          }
+        </div>
+      }
+
+      @if (isLoading) {
+        <div class="message-row message-bot">
+          <div class="avatar-small">
+            <i class="fas fa-robot"></i>
+          </div>
+          <div class="bubble-wrapper">
+            <div class="bubble-loading">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Input -->
+    <div class="input-bar">
+      <div class="input-row">
+        <textarea
+          [(ngModel)]="messageInput"
+          (keypress)="handleKeyPress($event)"
+          placeholder="Nhập câu hỏi của bạn..."
+          rows="1"
+          [disabled]="isLoading"
+          class="input-field"></textarea>
+        <button 
+          class="btn-send" 
+          (click)="sendMessage()"
+          [disabled]="!messageInput.trim() || isLoading">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+      <p class="input-note">
+        <i class="fas fa-info-circle"></i>
+        Chỉ trả lời câu hỏi về gym, tập luyện và dinh dưỡng thể thao
+      </p>
+    </div>
+  </div>
+</div>

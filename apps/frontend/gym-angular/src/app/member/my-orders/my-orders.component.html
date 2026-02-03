@@ -1,0 +1,193 @@
+<div class="my-orders-page">
+  <div class="page-header">
+    <div class="header-content">
+      <h1><i class="fas fa-shopping-bag"></i> Đơn hàng của tôi</h1>
+      <p>Theo dõi trạng thái đơn hàng của bạn</p>
+    </div>
+    <button class="btn-back" routerLink="/store">
+      <i class="fas fa-arrow-left"></i> Quay lại cửa hàng
+    </button>
+  </div>
+
+  <div class="orders-container">
+    <!-- Filter -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Lọc theo trạng thái:</label>
+        <select [(ngModel)]="filterStatus" (change)="applyFilter()" class="filter-select">
+          <option value="">Tất cả</option>
+          <option value="Pending">Chờ xử lý</option>
+          <option value="Processing">Đang xử lý</option>
+          <option value="Shipped">Đang giao</option>
+          <option value="Delivered">Đã giao</option>
+          <option value="Cancelled">Đã hủy</option>
+        </select>
+      </div>
+      <div class="order-count">
+        <i class="fas fa-box"></i> {{filteredOrders.length}} đơn hàng
+      </div>
+    </div>
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="loading">
+        <div class="loading-spinner"></div>
+        <p>Đang tải đơn hàng...</p>
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if (!loading && filteredOrders.length === 0) {
+      <div class="empty-state">
+        <i class="fas fa-shopping-cart"></i>
+        <h3>Chưa có đơn hàng nào</h3>
+        <p>Bạn chưa đặt hàng nào. Hãy khám phá cửa hàng của chúng tôi!</p>
+        <button class="btn-shop" routerLink="/store">
+          <i class="fas fa-store"></i> Đi đến cửa hàng
+        </button>
+      </div>
+    }
+
+    <!-- Orders List -->
+    @if (!loading && filteredOrders.length > 0) {
+      <div class="orders-list">
+        @for (order of filteredOrders; track order.orderId) {
+          <div class="order-card">
+            <div class="order-header">
+              <div class="order-info">
+                <h3>Đơn hàng #{{order.orderId}}</h3>
+                <span class="order-date">
+                  <i class="fas fa-calendar"></i> {{order.createdAt | date:'dd/MM/yyyy HH:mm'}}
+                </span>
+              </div>
+              <div class="order-status" [ngClass]="getStatusClass(order.status)">
+                <i class="fas" [ngClass]="getStatusIcon(order.status)"></i>
+                {{getStatusText(order.status)}}
+              </div>
+            </div>
+
+            <div class="order-body">
+              <div class="order-items">
+                @for (item of order.items; track item.productId) {
+                  <div class="order-item">
+                    <div class="item-info">
+                      <i class="fas fa-box"></i>
+                      <span class="item-name">{{item.productName}}</span>
+                    </div>
+                    <div class="item-details">
+                      <span class="item-quantity">x{{item.quantity}}</span>
+                      <span class="item-price">{{formatCurrency(item.subtotal)}}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="order-summary">
+                <div class="summary-row">
+                  <span>Phương thức thanh toán:</span>
+                  <strong>{{getPaymentText(order.paymentMethod)}}</strong>
+                </div>
+                <div class="summary-row total">
+                  <span>Tổng cộng:</span>
+                  <strong class="total-amount">{{formatCurrency(order.totalAmount)}}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="order-footer">
+              <button 
+                class="btn-details" 
+                (click)="viewOrderDetails(order)"
+                type="button">
+                <i class="fas fa-eye"></i> Xem chi tiết
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Order Details Modal -->
+@if (selectedOrder) {
+  <div class="modal-overlay open" (click)="closeModal()" role="dialog" aria-modal="true">
+    <div class="modal-content" (click)="$event.stopPropagation()" role="document">
+      <button class="btn-close" (click)="closeModal()" type="button" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
+      
+      <div class="modal-header">
+        <h2>Chi tiết Đơn hàng #{{selectedOrder.orderId}}</h2>
+        <span class="status-badge" [ngClass]="getStatusClass(selectedOrder.status)">
+          <i class="fas" [ngClass]="getStatusIcon(selectedOrder.status)"></i>
+          {{getStatusText(selectedOrder.status)}}
+        </span>
+      </div>
+
+      <div class="modal-body">
+        <div class="info-section">
+          <h3><i class="fas fa-user"></i> Thông tin người nhận</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Họ tên:</label>
+              <span>{{selectedOrder.customerName}}</span>
+            </div>
+            <div class="info-item">
+              <label>Số điện thoại:</label>
+              <span>{{selectedOrder.customerPhone}}</span>
+            </div>
+            <div class="info-item full-width">
+              <label>Địa chỉ giao hàng:</label>
+              <span>{{selectedOrder.shippingAddress}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-section">
+          <h3><i class="fas fa-credit-card"></i> Thông tin thanh toán</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Phương thức:</label>
+              <span>{{getPaymentText(selectedOrder.paymentMethod)}}</span>
+            </div>
+            <div class="info-item">
+              <label>Ngày đặt:</label>
+              <span>{{selectedOrder.createdAt | date:'dd/MM/yyyy HH:mm'}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-section">
+          <h3><i class="fas fa-box-open"></i> Sản phẩm đã đặt</h3>
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Đơn giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of selectedOrder.items; track item.productId) {
+                <tr>
+                  <td>{{item.productName}}</td>
+                  <td>{{formatCurrency(item.price)}}</td>
+                  <td>{{item.quantity}}</td>
+                  <td>{{formatCurrency(item.subtotal)}}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Tổng cộng:</strong></td>
+                <td><strong class="total-amount">{{formatCurrency(selectedOrder.totalAmount)}}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,365 @@
+<!-- Hero Section -->
+<section class="section"
+  style="padding-top: 100px; background: linear-gradient(135deg, rgba(204,255,0,0.05) 0%, rgba(0,0,0,1) 100%);">
+  <div class="container">
+    <div class="header-center">
+      <button class="btn btn-outline" (click)="goBack()" style="position: absolute; left: 5%; top: 100px;">
+        <i class="fas fa-arrow-left"></i> Quay lại
+      </button>
+      <span class="sub-heading">THÔNG TIN CÁ NHÂN</span>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="section" style="padding-top: 20px;">
+  <div class="container">
+    @if (isLoading) {
+    <div style="text-align: center; padding: 60px;">
+      <div class="spinner"></div>
+      <p style="color: #666; margin-top: 20px;">Đang tải thông tin...</p>
+    </div>
+    } @else if (profile) {
+    <!-- Profile Grid -->
+    <div class="profile-grid">
+      <!-- Left Column: Avatar & QR Code -->
+      <div class="profile-left">
+        <!-- Avatar Card -->
+        <div class="widget" style="text-align: center; padding: 40px;">
+          <div class="profile-avatar-large">
+            <!-- Uploaded Image or Placeholder -->
+            @if (hasUploadedAvatar()) {
+            <img [src]="uploadedAvatarImage" alt="Avatar" class="avatar-image">
+            } @else {
+            <div class="avatar-placeholder" [ngStyle]="getAvatarStyle()">
+              {{getAvatarInitials()}}
+            </div>
+            }
+          </div>
+
+            <h3 style="margin: 20px 0 10px;">{{profile.fullName}}</h3>
+            <div class="membership-badge" [ngClass]="getMembershipBadgeClass()">
+              {{profile.membershipType}}
+            </div>
+            <p style="color: #666; margin-top: 10px;">{{profile.email}}</p>
+          </div>
+
+          <!-- Face ID Card -->
+          <div class="widget" style="padding: 30px; margin-top: 20px;">
+            <h3 style="margin-bottom: 20px; text-align: center;"
+              [style.color]="faceIdRegistered ? 'var(--primary)' : '#ff4d6d'">
+              <i class="fas" [class.fa-face-smile]="faceIdRegistered" [class.fa-face-frown]="!faceIdRegistered"></i>
+              Face ID Check-in
+            </h3>
+
+            @if (isLoadingFaceId) {
+            <div class="qr-loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <p>Đang kiểm tra...</p>
+            </div>
+            } @else {
+            @if (!faceIdRegistered) {
+            <!-- Not Registered -->
+            <div class="face-id-warning"
+              style="background: linear-gradient(135deg, rgba(255, 77, 109, 0.1), rgba(255, 107, 53, 0.1)); border: 2px solid rgba(255, 77, 109, 0.3); border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 20px;">
+              <div class="warning-icon"
+              style="font-size: 56px; margin-bottom: 16px; animation: pulse 2s ease-in-out infinite;">⚠️</div>
+            <h4 style="color: #ff4d6d; margin: 0 0 12px; font-size: 18px; font-weight: 700;">CHƯA ĐĂNG KÝ FACE ID</h4>
+            <p style="color: #666; margin: 0;">Đăng ký ngay để check-in nhanh chóng hơn!</p>
+          </div>
+
+          <div class="face-id-benefits"
+            style="background: rgba(204, 255, 0, 0.05); border-left: 4px solid var(--primary); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+            <h4
+              style="color: var(--primary); margin: 0 0 15px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 20px;">⭐</span> Lợi ích:
+            </h4>
+            <ul style="margin: 0; padding-left: 24px; color: #666; line-height: 1.8;">
+              <li><strong>⚡ Check-in siêu nhanh</strong> chỉ trong 1 giây</li>
+              <li><strong>🔒 An toàn</strong> và bảo mật cao</li>
+              <li><strong>📱 Không cần mang theo thẻ</strong> hoặc điện thoại</li>
+            </ul>
+          </div>
+
+          <button class="btn" (click)="navigateToFaceRegistration()"
+            style="width: 100%; background: linear-gradient(135deg, #ff4d6d 0%, #ff6b35 100%); border: none; padding: 16px; font-size: 16px; font-weight: 700; box-shadow: 0 4px 20px rgba(255, 77, 109, 0.4); transition: all 0.3s ease;">
+            <i class="fas fa-camera"></i> Đăng ký Face ID ngay
+          </button>
+          } @else {
+          <!-- Registered -->
+          <div class="face-id-success"
+            style="background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(56, 142, 60, 0.1)); border: 2px solid rgba(76, 175, 80, 0.4); border-radius: 16px; padding: 28px; text-align: center; margin-bottom: 20px; position: relative; overflow: hidden;">
+            <!-- Animated background -->
+            <div
+              style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(76, 175, 80, 0.1) 0%, transparent 70%); animation: rotate 20s linear infinite;">
+            </div>
+
+            <div style="position: relative; z-index: 1;">
+              <div class="success-icon" style="font-size: 64px; margin-bottom: 16px; animation: bounceIn 0.6s ease;">✅
+              </div>
+              <h4 style="color: #4CAF50; margin: 0 0 8px; font-size: 20px; font-weight: 800;">ĐÃ ĐĂNG KÝ FACE ID</h4>
+              <p style="color: #666; margin: 0; font-size: 14px;">Bạn có thể check-in bằng khuôn mặt!</p>
+
+              <!-- Feature badges -->
+              <div style="display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+                <span
+                  style="background: rgba(76, 175, 80, 0.15); color: #4CAF50; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid rgba(76, 175, 80, 0.3);">
+                  ⚡ Check-in nhanh
+                </span>
+                <span
+                  style="background: rgba(76, 175, 80, 0.15); color: #4CAF50; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid rgba(76, 175, 80, 0.3);">
+                  🔒 Bảo mật cao
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-outline" (click)="navigateToFaceRegistration()"
+            style="width: 100%; border-color: var(--primary); color: var(--primary); padding: 14px; font-size: 15px; font-weight: 600; transition: all 0.3s ease;">
+            <i class="fas fa-sync-alt"></i> Cập nhật Face ID
+          </button>
+          }
+          }
+        </div>
+      </div>
+
+      <!-- Right Column: Profile Info -->
+      <div class="profile-right">
+        <!-- View Mode -->
+        @if (!isEditing) {
+        <div class="widget" style="padding: 40px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h3 style="color: var(--primary);">
+              <i class="fas fa-user"></i> Thông tin cá nhân
+            </h3>
+            <button class="btn" (click)="toggleEdit()">
+              <i class="fas fa-edit"></i> Chỉnh sửa thông tin
+            </button>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-user"></i> Họ và tên
+              </div>
+              <div class="info-value">{{profile.fullName}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-envelope"></i> Email
+              </div>
+              <div class="info-value">{{profile.email}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-phone"></i> Số điện thoại
+              </div>
+              <div class="info-value">{{profile.phone || 'Chưa cập nhật'}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-birthday-cake"></i> Ngày sinh
+              </div>
+              <div class="info-value">{{formatDate(profile.dateOfBirth)}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-venus-mars"></i> Giới tính
+              </div>
+              <div class="info-value">{{profile.gender || 'Chưa cập nhật'}}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Membership Info -->
+        <div class="widget" style="padding: 40px; margin-top: 30px;">
+          <h3 style="color: var(--secondary); margin-bottom: 30px;">
+            <i class="fas fa-id-card"></i> Thông tin thành viên
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-barcode"></i> Mã thành viên
+              </div>
+              <div class="info-value">{{profile.membershipId || 'N/A'}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-crown"></i> Loại thẻ
+              </div>
+              <div class="info-value">
+                <span class="membership-badge" [ngClass]="getMembershipBadgeClass()">
+                  {{profile.membershipType}}
+                </span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-calendar-check"></i> Ngày bắt đầu
+              </div>
+              <div class="info-value">{{formatDate(profile.membershipStartDate)}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-calendar-times"></i> Ngày hết hạn
+              </div>
+              <div class="info-value">{{formatDate(profile.membershipEndDate)}}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-check-circle"></i> Trạng thái
+              </div>
+              <div class="info-value">
+                <span [style.color]="profile.status === 'ACTIVE' ? 'var(--primary)' : '#ff6b6b'">
+                  {{profile.status}}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+
+        <!-- Edit Mode -->
+        @if (isEditing) {
+        <div class="widget" style="padding: 40px;">
+          <h3 style="color: var(--primary); margin-bottom: 30px;">
+            <i class="fas fa-edit"></i> Chỉnh sửa thông tin
+          </h3>
+
+          <!-- Avatar Upload Section -->
+          <div class="avatar-upload-section" style="margin-bottom: 30px;">
+            <h4 style="color: var(--secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+              <i class="fas fa-image"></i> Ảnh đại diện
+            </h4>
+
+            <div class="avatar-edit-container">
+              <!-- Current Avatar Preview -->
+              <div class="avatar-preview-edit">
+                @if (hasUploadedAvatar()) {
+                <img [src]="uploadedAvatarImage" alt="Avatar" class="avatar-image-edit">
+                } @else {
+                <div class="avatar-placeholder-edit" [ngStyle]="getAvatarStyle()">
+                  {{getAvatarInitials()}}
+                </div>
+                }
+
+                <!-- Loading Overlay -->
+                @if (isUploadingAvatar) {
+                <div class="avatar-loading-overlay">
+                  <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                }
+              </div>
+
+              <!-- Avatar Actions -->
+              <div class="avatar-edit-actions">
+                <!-- Upload Button -->
+                <div class="upload-btn-wrapper">
+                  <input type="file" id="avatarUpload" accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                    (change)="onAvatarFileSelected($event)" [disabled]="isUploadingAvatar">
+                  <button class="btn btn-outline" style="width: 100%;" [disabled]="isUploadingAvatar">
+                    @if (isUploadingAvatar) {
+                    <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                    } @else {
+                    <i class="fas fa-camera"></i> Tải ảnh lên
+                    }
+                  </button>
+                </div>
+
+                <!-- Color Picker Button -->
+                <button class="btn btn-outline" (click)="toggleColorPicker()" [disabled]="isUploadingAvatar"
+                  style="width: 100%;">
+                  <i class="fas fa-palette"></i> Chọn màu
+                </button>
+
+                <!-- Remove Avatar Button (only if uploaded) -->
+                @if (hasUploadedAvatar()) {
+                <button class="btn btn-outline" (click)="removeUploadedAvatar()" [disabled]="isUploadingAvatar"
+                  style="width: 100%; background: rgba(255, 68, 68, 0.1); border-color: #ff4444; color: #ff4444;">
+                  <i class="fas fa-trash"></i> Xóa ảnh
+                </button>
+                }
+              </div>
+            </div>
+
+            <!-- Color Picker Dropdown -->
+            @if (showColorPicker) {
+            <div class="color-picker-dropdown-edit">
+              <div class="color-picker-header">
+                <span>Chọn màu avatar</span>
+                <button class="close-btn" (click)="toggleColorPicker()">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div class="color-grid">
+                @for (color of avatarService.colors; track color.id) {
+                <div class="color-option" [class.selected]="selectedColorIndex === color.id"
+                  [ngStyle]="getColorStyle(color.id)" (click)="selectColor(color.id)">
+                  {{getAvatarInitials()}}
+                  @if (selectedColorIndex === color.id) {
+                  <span class="check-icon">✓</span>
+                  }
+                </div>
+                }
+              </div>
+            </div>
+            }
+
+            <p style="color: #666; font-size: 0.85rem; margin-top: 10px;">
+              <i class="fas fa-info-circle"></i> Tải lên ảnh JPG, PNG, GIF hoặc WebP (tối đa 2MB)
+            </p>
+          </div>
+
+          <!-- Profile Form -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Họ và tên *</label>
+              <input type="text" [(ngModel)]="editForm.fullName" class="form-input" placeholder="Nhập họ và tên">
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Số điện thoại</label>
+              <input type="tel" [(ngModel)]="editForm.phone" class="form-input" placeholder="Nhập số điện thoại">
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-birthday-cake"></i> Ngày sinh</label>
+              <input type="date" [(ngModel)]="editForm.dateOfBirth" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-venus-mars"></i> Giới tính</label>
+              <select [(ngModel)]="editForm.gender" class="form-input">
+                <option value="">Chọn giới tính</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button class="btn" (click)="saveProfile()" style="flex: 1;">
+              <i class="fas fa-save"></i> Lưu thay đổi
+            </button>
+            <button class="btn btn-outline" (click)="toggleEdit()" style="flex: 1;">
+              <i class="fas fa-times"></i> Hủy
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    }
+  </div>
+</section>
+

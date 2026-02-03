@@ -1,0 +1,231 @@
+<div class="membership-renewal-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1>
+      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+      </svg>
+      Gia Hạn Gói Tập
+    </h1>
+    <p class="header-subtitle">Quản lý và gia hạn gói tập của bạn</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Current Membership Card -->
+    <div class="current-membership-section">
+      <h2 class="section-title">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Gói Tập Hiện Tại
+      </h2>
+
+      @if (currentMembership) {
+      <div class="membership-card" [class.expired]="isExpired" [class.expiring-soon]="isExpiringSoon">
+        <div class="card-header">
+          <div class="membership-type">
+            <span class="type-badge">{{currentMembership.membershipType}}</span>
+            <span class="membership-id">ID: {{currentMembership.membershipId || 'N/A'}}</span>
+          </div>
+          <div class="status-badge" [ngClass]="getStatusClass(currentMembership.status)">
+            {{getStatusText(currentMembership.status)}}
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="info-row">
+            <span class="label">Họ tên:</span>
+            <span class="value">{{currentMembership.fullName}}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Email:</span>
+            <span class="value">{{currentMembership.email}}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Số điện thoại:</span>
+            <span class="value">{{currentMembership.phone}}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Ngày bắt đầu:</span>
+            <span class="value">{{formatDate(currentMembership.membershipStartDate || '')}}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Ngày hết hạn:</span>
+            <span class="value">{{formatDate(currentMembership.membershipEndDate || '')}}</span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          @if (isExpired) {
+          <div class="alert alert-danger">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Gói tập đã hết hạn! Vui lòng gia hạn để tiếp tục sử dụng.</span>
+          </div>
+          } @else if (isExpiringSoon) {
+          <div class="alert alert-warning">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Gói tập sắp hết hạn! Còn {{daysRemaining}} ngày.</span>
+          </div>
+          } @else {
+          <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>Gói tập còn {{daysRemaining}} ngày.</span>
+          </div>
+          }
+        </div>
+      </div>
+      } @else {
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <p>Đang tải thông tin gói tập...</p>
+      </div>
+      }
+    </div>
+
+    <!-- Available Plans -->
+    <div class="available-plans-section">
+      <h2 class="section-title">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="21" x2="9" y2="9"></line>
+        </svg>
+        Các Gói Tập Có Sẵn
+      </h2>
+
+      <div class="plans-grid">
+        @for (plan of availablePlans; track plan.id) {
+        <div class="plan-card"
+          [class.has-discount]="plan.discountPercent && plan.discountPercent > 0">
+          @if (plan.discountPercent && plan.discountPercent > 0) {
+          <div class="discount-badge">-{{plan.discountPercent}}% GIẢM GIÁ</div>
+          }
+          <div class="plan-header">
+            <h3 class="plan-name">{{plan.name}}</h3>
+            <div class="plan-price">
+              @if (plan.originalPrice && plan.discountPercent && plan.discountPercent > 0) {
+              <span class="original-price">{{formatPrice(plan.originalPrice)}}</span>
+              }
+              <span class="price-amount"
+                [class.discounted]="plan.discountPercent && plan.discountPercent > 0">{{formatPrice(plan.price)}}</span>
+              <span class="price-duration">/ {{plan.durationDays}} ngày</span>
+            </div>
+          </div>
+
+          <div class="plan-body">
+            <p class="plan-description">{{plan.description}}</p>
+
+            <div class="plan-features">
+              <h4>Tính năng:</h4>
+              <ul>
+                @for (feature of getPlanFeatures(plan.features); track feature) {
+                <li>
+                  <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  {{feature}}
+                </li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="plan-footer">
+            <button class="btn-purchase btn-momo" (click)="purchasePlan(plan)" [disabled]="isLoading">
+              @if (isLoading) {
+              <div class="btn-spinner"></div>
+              <span>Đang xử lý...</span>
+              } @else {
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+              <span>Thanh toán</span>
+              }
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+
+      @if (availablePlans.length === 0) {
+      <div class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p>Hiện tại chưa có gói tập nào.</p>
+      </div>
+      }
+    </div>
+
+    <!-- Purchase History -->
+    <div class="purchase-history-section">
+      <h2 class="section-title">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        Lịch Sử Mua Gói
+      </h2>
+
+      @if (purchaseHistory.length > 0) {
+      <div class="history-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngày mua</th>
+              <th>Gói tập</th>
+              <th>Giá</th>
+              <th>Phương thức</th>
+              <th>Trạng thái</th>
+              <th>Thời hạn</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (purchase of purchaseHistory; track purchase.id) {
+            <tr>
+              <td>{{formatDate(purchase.purchaseDate)}}</td>
+              <td><strong>{{purchase.membershipPlanName}}</strong></td>
+              <td>{{formatPrice(purchase.paidAmount)}}</td>
+              <td>{{purchase.paymentMethod}}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(purchase.status)">
+                  {{getStatusText(purchase.status)}}
+                </span>
+              </td>
+              <td>{{formatDate(purchase.startDate)}} - {{formatDate(purchase.endDate)}}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <div class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <p>Chưa có lịch sử mua gói tập.</p>
+      </div>
+      }
+    </div>
+
+  </div>
+</div>

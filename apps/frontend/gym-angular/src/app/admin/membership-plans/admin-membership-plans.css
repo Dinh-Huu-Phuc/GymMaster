@@ -1,0 +1,865 @@
+@import '../dashboard/admin-dashboard.css';
+
+/* Plans Grid - Similar to Home Page */
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.plan-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  padding: 40px 30px;
+  text-align: center;
+  position: relative;
+  transition: var(--transition);
+  border-radius: 12px;
+  user-select: none;
+}
+
+.plan-card.featured {
+  border-color: var(--primary);
+  background: rgba(204, 255, 0, 0.02);
+  transform: scale(1.05);
+}
+
+.plan-card.inactive {
+  opacity: 0.5;
+}
+
+.plan-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(204, 255, 0, 0.1);
+}
+
+.plan-card.featured:hover {
+  transform: scale(1.05) translateY(-5px);
+}
+
+/* Badges */
+.inactive-badge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: #ff3b30;
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.recommended-badge {
+  background: var(--secondary);
+  color: #000;
+  padding: 5px 15px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 15px;
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.discount-badge-corner {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: var(--accent);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Plan Content */
+.plan-card h4 {
+  font-size: 20px;
+  color: var(--text-white);
+  margin-bottom: 20px;
+}
+
+.price {
+  font-size: 36px;
+  font-family: var(--font-heading);
+  color: var(--text-white);
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.old-price {
+  font-size: 20px;
+  color: #666;
+  text-decoration: line-through;
+}
+
+.current-price {
+  color: var(--primary);
+}
+
+.duration {
+  font-size: 14px;
+  color: var(--text-gray);
+}
+
+.description {
+  color: var(--text-gray);
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  user-select: text;
+  cursor: text;
+  pointer-events: none;
+}
+
+.benefits {
+  list-style: none;
+  margin: 30px 0;
+  text-align: left;
+  user-select: text;
+  cursor: text;
+  pointer-events: none;
+}
+
+.benefits li {
+  margin-bottom: 12px;
+  color: var(--text-gray);
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  user-select: text;
+  cursor: text;
+  pointer-events: none;
+}
+
+.benefits li i {
+  color: var(--primary);
+  margin-right: 10px;
+  font-size: 12px;
+  user-select: none;
+  cursor: default;
+}
+
+/* Card Actions */
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+  position: relative;
+  z-index: 100;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.action-icons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.btn-action {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  font-size: 14px;
+  position: relative;
+  z-index: 100;
+  pointer-events: auto !important;
+  user-select: none;
+}
+
+.btn-action:active {
+  transform: scale(0.95);
+}
+
+.btn-edit {
+  background: rgba(0, 212, 255, 0.1);
+  color: #00d4ff;
+}
+
+.btn-edit:hover {
+  background: rgba(0, 212, 255, 0.2);
+}
+
+.btn-discount {
+  background: rgba(0, 212, 255, 0.1);
+  color: #00d4ff;
+}
+
+.btn-discount:hover {
+  background: rgba(0, 212, 255, 0.2);
+}
+
+/* Full Discount Button */
+.btn-discount-full {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(255, 149, 0, 0.15), rgba(255, 59, 48, 0.15));
+  border: 2px solid rgba(255, 149, 0, 0.5);
+  color: #ff9500;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 100;
+  pointer-events: auto !important;
+  user-select: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-discount-full:hover {
+  background: linear-gradient(135deg, rgba(255, 149, 0, 0.25), rgba(255, 59, 48, 0.25));
+  border-color: #ff9500;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 149, 0, 0.3);
+}
+
+.btn-discount-full:active {
+  transform: translateY(0);
+}
+
+.btn-discount-full i {
+  font-size: 16px;
+}
+
+.btn-toggle-on {
+  background: rgba(52, 199, 89, 0.1);
+  color: #34c759;
+}
+
+.btn-toggle-on:hover {
+  background: rgba(52, 199, 89, 0.2);
+}
+
+.btn-toggle-off {
+  background: rgba(142, 142, 147, 0.1);
+  color: #8e8e93;
+}
+
+.btn-toggle-off:hover {
+  background: rgba(142, 142, 147, 0.2);
+}
+
+.btn-delete {
+  background: rgba(255, 59, 48, 0.1);
+  color: #ff3b30;
+}
+
+.btn-delete:hover {
+  background: rgba(255, 59, 48, 0.2);
+}
+
+/* Header Actions */
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-create {
+  background: var(--primary);
+  color: #000;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+
+.btn-create:hover {
+  background: var(--secondary);
+  transform: scale(1.05);
+}
+
+.btn-refresh {
+  background: #1a1a1a;
+  color: #fff;
+  border: 1px solid #333;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+
+.btn-refresh:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Loading & Empty States */
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: #888;
+}
+
+.loading-state i,
+.empty-state i {
+  font-size: 64px;
+  margin-bottom: 20px;
+  color: #555;
+}
+
+.loading-state i {
+  color: var(--primary);
+}
+
+.empty-state h3 {
+  color: #ccc;
+  margin: 20px 0 30px 0;
+  font-size: 1.5em;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.9) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 9999 !important;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #1a1a1a;
+  border: 2px solid var(--primary);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-small {
+  max-width: 450px;
+}
+
+.modal-large {
+  max-width: 800px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 1.5em;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.modal-close:hover {
+  color: var(--primary);
+  background: #222;
+}
+
+.modal-title {
+  font-size: 1.8em;
+  color: var(--primary);
+  margin: 0 0 30px 0;
+  text-align: center;
+}
+
+/* Form */
+.plan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #ccc;
+  font-size: 0.95em;
+  font-weight: 500;
+}
+
+.required {
+  color: var(--accent);
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group textarea {
+  background: #222;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 12px 15px;
+  color: #fff;
+  font-size: 0.95em;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+/* Features List */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.feature-item input {
+  flex: 1;
+}
+
+.btn-remove-feature {
+  background: rgba(255, 59, 48, 0.1);
+  color: #ff3b30;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.btn-remove-feature:hover {
+  background: rgba(255, 59, 48, 0.2);
+}
+
+.btn-add-feature {
+  background: rgba(192, 255, 0, 0.1);
+  color: var(--primary);
+  border: 1px dashed var(--primary);
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s;
+  font-size: 0.9em;
+}
+
+.btn-add-feature:hover {
+  background: rgba(192, 255, 0, 0.2);
+}
+
+/* Checkbox */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.checkbox-label span {
+  color: #ccc;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.btn-cancel {
+  background: #222;
+  color: #ccc;
+  border: 1px solid #333;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-cancel:hover {
+  border-color: #555;
+  color: #fff;
+}
+
+.btn-submit {
+  background: var(--primary);
+  color: #000;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-submit:hover {
+  background: var(--secondary);
+}
+
+/* Discount Form */
+.discount-preview {
+  background: #222;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.price-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.price-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price-item label {
+  color: #888;
+  font-size: 0.9em;
+}
+
+.price-item .original {
+  color: #666;
+  text-decoration: line-through;
+  font-size: 1.1em;
+}
+
+.price-item .discount {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.2em;
+}
+
+.price-item .final {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.3em;
+}
+
+.discount-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.discount-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #333;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.discount-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+}
+
+.discount-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  border: none;
+}
+
+.discount-value {
+  text-align: center;
+  color: var(--primary);
+  font-size: 2em;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.btn-remove-discount {
+  background: rgba(255, 59, 48, 0.1);
+  color: #ff3b30;
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-remove-discount:hover {
+  background: rgba(255, 59, 48, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .plans-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-card.featured {
+    transform: scale(1);
+  }
+
+  .plan-card.featured:hover {
+    transform: translateY(-5px);
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content {
+    padding: 30px 20px;
+  }
+}
+
+/* Discount Mode Tabs */
+.discount-mode-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  background: #222;
+  padding: 5px;
+  border-radius: 12px;
+}
+
+.mode-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #888;
+  padding: 15px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.mode-tab:hover {
+  color: #ccc;
+  background: #2a2a2a;
+}
+
+.mode-tab.active {
+  background: var(--primary);
+  color: #000;
+}
+
+.mode-tab i {
+  font-size: 1.2em;
+}
+
+/* User Selection */
+.user-selection-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #222;
+  border-radius: 8px;
+}
+
+.btn-select-all,
+.btn-deselect-all {
+  background: rgba(192, 255, 0, 0.1);
+  color: var(--primary);
+  border: 1px solid rgba(192, 255, 0, 0.3);
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+  transition: all 0.3s;
+}
+
+.btn-select-all:hover,
+.btn-deselect-all:hover {
+  background: rgba(192, 255, 0, 0.2);
+}
+
+.selected-count {
+  margin-left: auto;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.95em;
+}
+
+.user-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 10px;
+  background: #1a1a1a;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-bottom: 8px;
+}
+
+.user-item:hover {
+  background: #222;
+}
+
+.user-item.selected {
+  background: rgba(192, 255, 0, 0.1);
+  border: 1px solid rgba(192, 255, 0, 0.3);
+}
+
+.user-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.user-item .user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.user-item .user-name {
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.95em;
+}
+
+.user-item .user-email {
+  color: #888;
+  font-size: 0.85em;
+}
+
+/* Discount Info */
+.discount-info {
+  background: rgba(0, 212, 255, 0.1);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  color: #00d4ff;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95em;
+}
+
+.discount-info.holiday {
+  background: rgba(255, 149, 0, 0.1);
+  border-color: rgba(255, 149, 0, 0.3);
+  color: #ff9500;
+}
+
+.discount-info i {
+  font-size: 1.2em;
+}
+
+/* Scrollbar for user list */
+.user-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.user-list::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 4px;
+}
+
+.user-list::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+.user-list::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}

@@ -1,0 +1,720 @@
+<!-- ===== BLOG-STYLE COMMUNITY PAGE ===== -->
+<div class="news-page" (click)="onMentionClick($event)">
+  
+  <!-- Sticky Header -->
+  <div class="news-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          Cộng Đồng
+        </h1>
+        <p class="header-subtitle">Chia sẻ - Kết nối - Truyền cảm hứng</p>
+      </div>
+      
+      <div class="header-actions">
+        <button *ngIf="isLoggedIn" class="btn-create-post" (click)="openCreatePostDialog()">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+          Tạo bài viết
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column Layout -->
+  <div class="container">
+    
+    <div class="blog-layout" [class.full-width]="activeTab !== 'all'">
+      
+      <!-- Main Content Area (Left) -->
+      <div class="main-content">
+        
+        <!-- TAB: All Posts -->
+        <div *ngIf="activeTab === 'all'" class="tab-content">
+          <!-- Create Post Input (if logged in) -->
+          <div *ngIf="isLoggedIn" class="create-post-input">
+          <div class="create-post-avatar">
+            <img 
+              *ngIf="currentUserAvatar" 
+              [src]="currentUserAvatar" 
+              alt="Your avatar">
+            <div 
+              *ngIf="!currentUserAvatar" 
+              class="avatar-placeholder"
+              [ngStyle]="currentAvatarStyle">
+              {{getInitials(currentUserName)}}
+            </div>
+          </div>
+          <div class="create-post-box" (click)="openCreatePostDialog()">
+            <input 
+              type="text" 
+              placeholder="Bạn đang nghĩ gì? Chia sẻ với cộng đồng..." 
+              readonly>
+          </div>
+        </div>
+
+        <!-- Quick Actions (if logged in) -->
+        <div *ngIf="isLoggedIn" class="quick-actions">
+          <button class="action-btn" (click)="openCreatePostDialog()">
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Tạo bài viết
+          </button>
+          <button class="action-btn" (click)="openCreatePostDialog()">
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            Ảnh/Video
+          </button>
+        </div>
+        
+        <!-- Navigation Tabs (Bài viết của tôi, Chủ đề) -->
+        <div *ngIf="isLoggedIn" class="navigation-tabs">
+          <button 
+            class="nav-tab-btn"
+            (click)="switchTab('my-posts')">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Bài viết của tôi</span>
+            <span class="nav-tab-count">{{myPosts.length}}</span>
+          </button>
+          
+          <button 
+            class="nav-tab-btn"
+            (click)="switchTab('categories')">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            <span>Chủ đề</span>
+            <span class="nav-tab-count">{{categories.length}}</span>
+          </button>
+        </div>
+        
+        <!-- Category Filter Bar -->
+        <div class="category-filter-bar">
+          <button 
+            class="category-chip" 
+            [class.active]="selectedCategory === null"
+            (click)="filterByCategory(null)">
+            <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            Tất cả
+          </button>
+          <button 
+            *ngFor="let cat of categories" 
+            class="category-chip"
+            [class.active]="selectedCategory === cat"
+            (click)="filterByCategory(cat)">
+            <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            {{cat}}
+          </button>
+        </div>
+
+        <!-- Posts List -->
+        <div class="posts-list">
+          
+          <!-- Empty State -->
+          <div *ngIf="posts.length === 0 && !isLoading" class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <h3>Chưa có bài viết nào</h3>
+            <p>Hãy là người đầu tiên chia sẻ câu chuyện của bạn!</p>
+            <button *ngIf="isLoggedIn" class="btn-primary" (click)="openCreatePostDialog()">
+              Tạo bài viết đầu tiên
+            </button>
+          </div>
+
+          <!-- Article Cards -->
+          <article *ngFor="let post of posts" class="article-card" [id]="'post-' + post.id">
+            
+            <!-- Article Header -->
+            <div class="article-header">
+              <div class="author-info">
+                <div class="author-avatar">
+                  <img 
+                    *ngIf="post.authorAvatarUrl && getUserAvatar(0, post.authorAvatarUrl)" 
+                    [src]="getUserAvatar(0, post.authorAvatarUrl)" 
+                    [alt]="post.author">
+                  <div 
+                    *ngIf="!post.authorAvatarUrl || !getUserAvatar(0, post.authorAvatarUrl)" 
+                    class="avatar-placeholder"
+                    [ngStyle]="{'background': avatarService.getAvatarStyle(post.author, 0)['background']}">
+                    {{getInitials(post.author)}}
+                  </div>
+                </div>
+                <div class="author-details">
+                  <h4 class="author-name">{{post.author}}</h4>
+                  <div class="post-meta">
+                    <span class="meta-item">
+                      {{formatDate(post.createdAt)}}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="category-badge">
+                <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                {{post.category}}
+              </div>
+            </div>
+
+            <!-- Article Image -->
+            <div *ngIf="post.imageUrl" class="article-image">
+              <img 
+                [src]="getPostImageUrl(post.imageUrl)" 
+                [alt]="post.title"
+                (error)="onImageError($event)">
+            </div>
+
+            <!-- Article Content -->
+            <div class="article-content">
+              <h2 class="article-title">{{post.title}}</h2>
+              <p class="article-summary">{{post.summary}}</p>
+              
+              <!-- Expandable Content -->
+              <div class="article-body" [class.expanded]="isContentExpanded(post.id)">
+                <div class="body-text">{{post.content}}</div>
+              </div>
+              
+              <!-- Read More Button - Only show if content is long -->
+              <button 
+                *ngIf="isContentLong(post.content) && !isContentExpanded(post.id)" 
+                class="btn-read-more"
+                (click)="toggleContent(post.id)">
+                XEM CHI TIẾT
+              </button>
+            </div>
+
+            <!-- Article Footer (Engagement) -->
+            <div class="article-footer">
+              <div class="engagement-stats">
+                <button 
+                  class="engagement-btn like-btn" 
+                  [class.liked]="post.isLikedByCurrentUser"
+                  (click)="handleLike(post)">
+                  <svg class="engagement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  <span>{{post.likeCount}} Thích</span>
+                </button>
+                
+                <button 
+                  class="engagement-btn comment-btn"
+                  [class.active]="isShowingComments(post.id)"
+                  (click)="toggleComments(post.id)">
+                  <svg class="engagement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>{{post.commentCount}} Bình luận</span>
+                </button>
+                
+                <button class="engagement-btn share-btn">
+                  <svg class="engagement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                  <span>Chia sẻ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div *ngIf="isShowingComments(post.id)" class="comments-section">
+              
+              <!-- Comment Input -->
+              <div *ngIf="isLoggedIn" class="comment-input-wrapper">
+                <div class="comment-avatar">
+                  <img 
+                    *ngIf="currentUserAvatar" 
+                    [src]="currentUserAvatar" 
+                    alt="Your avatar">
+                  <div 
+                    *ngIf="!currentUserAvatar" 
+                    class="avatar-placeholder"
+                    [ngStyle]="currentAvatarStyle">
+                    {{getInitials(currentUserName)}}
+                  </div>
+                </div>
+                <div class="comment-input-box">
+                  <textarea
+                    [value]="getCommentInput(post.id)"
+                    (input)="setCommentInput(post.id, $any($event.target).value)"
+                    placeholder="Viết bình luận của bạn..."
+                    rows="2"></textarea>
+                  <button 
+                    class="btn-submit-comment"
+                    (click)="handleComment(post.id)">
+                    Gửi
+                  </button>
+                </div>
+              </div>
+
+              <!-- Comments List -->
+              <div class="comments-list">
+                <div *ngFor="let comment of getComments(post.id)" class="comment-item">
+                  
+                  <!-- Comment Bubble -->
+                  <div class="comment-bubble">
+                    <div class="comment-avatar">
+                      <img 
+                        *ngIf="getUserAvatar(comment.userId, comment.userAvatarUrl)" 
+                        [src]="getUserAvatar(comment.userId, comment.userAvatarUrl)" 
+                        [alt]="comment.userName">
+                      <div 
+                        *ngIf="!getUserAvatar(comment.userId, comment.userAvatarUrl)" 
+                        class="avatar-placeholder"
+                        [ngStyle]="{'background': avatarService.getAvatarStyle(comment.userName, comment.userId)['background']}">
+                        {{getInitials(comment.userName)}}
+                      </div>
+                    </div>
+                    
+                    <div class="comment-content">
+                      <div class="comment-header">
+                        <span class="comment-author">{{comment.userName}}</span>
+                        <span class="comment-time">{{formatDate(comment.createdAt)}}</span>
+                      </div>
+                      <div class="comment-text" [innerHTML]="parseCommentContent(comment.content)"></div>
+                      
+                      <div class="comment-actions">
+                        <button class="comment-action-btn" (click)="startReply(post.id, comment.id)">
+                          Trả lời
+                        </button>
+                        <button 
+                          *ngIf="getCurrentUserId() === comment.userId"
+                          class="comment-action-btn delete-btn" 
+                          (click)="deleteComment(post.id, comment.id)">
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Reply Input -->
+                  <div *ngIf="isReplyingTo(post.id, comment.id)" class="reply-input-wrapper">
+                    <div class="comment-avatar small">
+                      <img 
+                        *ngIf="currentUserAvatar" 
+                        [src]="currentUserAvatar" 
+                        alt="Your avatar">
+                      <div 
+                        *ngIf="!currentUserAvatar" 
+                        class="avatar-placeholder"
+                        [ngStyle]="currentAvatarStyle">
+                        {{getInitials(currentUserName)}}
+                      </div>
+                    </div>
+                    <div class="reply-input-box">
+                      <textarea
+                        [value]="getReplyInput(comment.id)"
+                        (input)="setReplyInput(comment.id, $any($event.target).value)"
+                        placeholder="Viết câu trả lời..."
+                        rows="2"></textarea>
+                      <div class="reply-actions">
+                        <button class="btn-cancel" (click)="cancelReply(post.id)">Hủy</button>
+                        <button class="btn-submit" (click)="handleComment(post.id)">
+                          Gửi
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Replies -->
+                  <div *ngIf="comment.replies && comment.replies.length > 0" class="replies-list">
+                    <div *ngFor="let reply of comment.replies" class="reply-item">
+                      <div class="comment-bubble reply">
+                        <div class="comment-avatar small">
+                          <img 
+                            *ngIf="getUserAvatar(reply.userId, reply.userAvatarUrl)" 
+                            [src]="getUserAvatar(reply.userId, reply.userAvatarUrl)" 
+                            [alt]="reply.userName">
+                          <div 
+                            *ngIf="!getUserAvatar(reply.userId, reply.userAvatarUrl)" 
+                            class="avatar-placeholder"
+                            [ngStyle]="{'background': avatarService.getAvatarStyle(reply.userName, reply.userId)['background']}">
+                            {{getInitials(reply.userName)}}
+                          </div>
+                        </div>
+                        
+                        <div class="comment-content">
+                          <div class="comment-header">
+                            <span class="comment-author">{{reply.userName}}</span>
+                            <span class="comment-time">{{formatDate(reply.createdAt)}}</span>
+                          </div>
+                          <div class="comment-text" [innerHTML]="parseCommentContent(reply.content)"></div>
+                          
+                          <div class="comment-actions">
+                            <button 
+                              *ngIf="getCurrentUserId() === reply.userId"
+                              class="comment-action-btn delete-btn" 
+                              (click)="deleteComment(post.id, reply.id)">
+                              Xóa
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Login Prompt -->
+              <div *ngIf="!isLoggedIn" class="login-prompt">
+                <p>Đăng nhập để bình luận và tương tác</p>
+                <button class="btn-login" (click)="goToLogin()">Đăng nhập ngay</button>
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+        </div>
+        <!-- END TAB: All Posts -->
+        
+        <!-- TAB: My Posts -->
+        <div *ngIf="activeTab === 'my-posts'" class="tab-content">
+          <div class="tab-header">
+            <button class="btn-back" (click)="switchTab('all')">
+              <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Quay lại
+            </button>
+            <h2>📝 Bài viết của tôi</h2>
+            <p>Quản lý và theo dõi các bài viết bạn đã đăng</p>
+          </div>
+          
+          <div *ngIf="myPosts.length === 0" class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <h3>Chưa có bài viết nào</h3>
+            <p>Bạn chưa đăng bài viết nào. Hãy chia sẻ câu chuyện của bạn!</p>
+            <button class="btn-primary" (click)="openCreatePostDialog()">
+              Tạo bài viết đầu tiên
+            </button>
+          </div>
+          
+          <div *ngIf="myPosts.length > 0" class="posts-list">
+            <article *ngFor="let post of myPosts" class="article-card" [id]="'post-' + post.id">
+              <!-- Same article structure as all posts -->
+              <div class="article-header">
+                <div class="author-info">
+                  <div class="author-avatar">
+                    <img 
+                      *ngIf="post.authorAvatarUrl && getUserAvatar(0, post.authorAvatarUrl)" 
+                      [src]="getUserAvatar(0, post.authorAvatarUrl)" 
+                      [alt]="post.author">
+                    <div 
+                      *ngIf="!post.authorAvatarUrl || !getUserAvatar(0, post.authorAvatarUrl)" 
+                      class="avatar-placeholder"
+                      [ngStyle]="{'background': avatarService.getAvatarStyle(post.author, 0)['background']}">
+                      {{getInitials(post.author)}}
+                    </div>
+                  </div>
+                  <div class="author-details">
+                    <h4 class="author-name">{{post.author}}</h4>
+                    <div class="post-meta">
+                      <span class="meta-item">{{formatDate(post.createdAt)}}</span>
+                      <span class="meta-divider">•</span>
+                      <span class="meta-item">{{post.viewCount}} lượt xem</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="category-badge">
+                  <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                  {{post.category}}
+                </div>
+              </div>
+              
+              <div *ngIf="post.imageUrl" class="article-image">
+                <img [src]="getPostImageUrl(post.imageUrl)" [alt]="post.title" (error)="onImageError($event)">
+              </div>
+              
+              <div class="article-content">
+                <h2 class="article-title">{{post.title}}</h2>
+                <p class="article-summary">{{post.summary}}</p>
+                <div class="article-body" [class.expanded]="isContentExpanded(post.id)">
+                  <div class="body-text">{{post.content}}</div>
+                </div>
+                <button 
+                  *ngIf="isContentLong(post.content) && !isContentExpanded(post.id)" 
+                  class="btn-read-more"
+                  (click)="toggleContent(post.id)">
+                  XEM CHI TIẾT
+                </button>
+              </div>
+              
+              <div class="article-footer">
+                <div class="engagement-stats">
+                  <button class="engagement-btn like-btn" [class.liked]="post.isLikedByCurrentUser" (click)="handleLike(post)">
+                    <svg class="engagement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span>{{post.likeCount}} Thích</span>
+                  </button>
+                  <button class="engagement-btn comment-btn" [class.active]="isShowingComments(post.id)" (click)="toggleComments(post.id)">
+                    <svg class="engagement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>{{post.commentCount}} Bình luận</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <!-- END TAB: My Posts -->
+        
+        <!-- TAB: Leaderboard -->
+        <div *ngIf="activeTab === 'leaderboard'" class="tab-content">
+          <div class="tab-header">
+            <button class="btn-back" (click)="switchTab('all')">
+              <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Quay lại
+            </button>
+            <h2>🏆 Top Members</h2>
+            <p>Xếp hạng theo số tim nhận được từ bài viết</p>
+          </div>
+          
+          <div class="leaderboard-full">
+            <div *ngFor="let user of leaderboard; let i = index" 
+                 class="leaderboard-card-full"
+                 [class.rank-1]="i === 0"
+                 [class.rank-2]="i === 1"
+                 [class.rank-3]="i === 2">
+              
+              <div class="rank-number-large">{{i + 1}}</div>
+              
+              <div class="rank-avatar-large">
+                <img 
+                  *ngIf="getUserAvatar(user.userId, user.avatarUrl)" 
+                  [src]="getUserAvatar(user.userId, user.avatarUrl)" 
+                  [alt]="user.fullName">
+                <div 
+                  *ngIf="!getUserAvatar(user.userId, user.avatarUrl)" 
+                  class="avatar-placeholder"
+                  [ngStyle]="{'background': avatarService.getAvatarStyle(user.fullName, user.userId)['background']}">
+                  {{getInitials(user.fullName)}}
+                </div>
+              </div>
+              
+              <div class="rank-info-large">
+                <h3 class="rank-name-large">{{user.fullName}}</h3>
+              </div>
+              
+              <div class="rank-points-large">
+                <div class="points-value-large">{{user.likeCount}}</div>
+                <div class="points-label-large">❤️ TIM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- END TAB: Leaderboard -->
+        
+        <!-- TAB: Categories -->
+        <div *ngIf="activeTab === 'categories'" class="tab-content">
+          <div class="tab-header">
+            <button class="btn-back" (click)="switchTab('all')">
+              <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Quay lại
+            </button>
+            <h2>🏷️ Chủ đề</h2>
+            <p>Khám phá bài viết theo chủ đề</p>
+          </div>
+          
+          <div class="categories-grid">
+            <button 
+              class="category-card" 
+              [class.active]="selectedCategory === null"
+              (click)="filterByCategory(null); switchTab('all')">
+              <div class="category-icon">🌐</div>
+              <h3 class="category-title">Tất cả</h3>
+              <p class="category-count-large">{{posts.length}} bài viết</p>
+            </button>
+            
+            <button 
+              *ngFor="let cat of categories" 
+              class="category-card"
+              [class.active]="selectedCategory === cat"
+              (click)="filterByCategory(cat); switchTab('all')">
+              <div class="category-icon">{{getCategoryIcon(cat)}}</div>
+              <h3 class="category-title">{{cat}}</h3>
+              <p class="category-count-large">{{getCategoryCount(cat)}} bài viết</p>
+            </button>
+          </div>
+        </div>
+        <!-- END TAB: Categories -->
+
+      </div>
+
+      <!-- Sidebar (Right) - Hidden when not on 'all' tab -->
+      <aside class="sidebar" *ngIf="activeTab === 'all'">
+        
+        <!-- My Posts Widget (if logged in) -->
+        <div *ngIf="isLoggedIn && myPosts.length > 0" class="widget my-posts-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">Bài viết của tôi</h3>
+          </div>
+          <div class="widget-content">
+            <div *ngFor="let post of myPosts" class="mini-post-item" (click)="scrollToPost(post.id)">
+              <div class="mini-post-icon">{{getCategoryIcon(post.category)}}</div>
+              <div class="mini-post-info">
+                <h4 class="mini-post-title">{{post.title}}</h4>
+                <div class="mini-post-stats">
+                  <span>{{post.likeCount}}</span>
+                  <span>•</span>
+                  <span>{{post.commentCount}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard Widget - NEW DESIGN -->
+        <div class="widget leaderboard-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">🏆 BẢNG XẾP HẠNG</h3>
+          </div>
+          <div class="widget-content">
+            
+            <!-- Top 3 Simple List -->
+            <div class="podium-container">
+              <!-- #1 -->
+              <div *ngIf="leaderboard.length > 0" class="podium-item podium-1">
+                <div class="podium-rank">1</div>
+                <div class="podium-avatar">
+                  <img 
+                    *ngIf="getUserAvatar(leaderboard[0].userId, leaderboard[0].avatarUrl)" 
+                    [src]="getUserAvatar(leaderboard[0].userId, leaderboard[0].avatarUrl)" 
+                    [alt]="leaderboard[0].fullName">
+                  <div 
+                    *ngIf="!getUserAvatar(leaderboard[0].userId, leaderboard[0].avatarUrl)" 
+                    class="avatar-placeholder"
+                    [ngStyle]="{'background': avatarService.getAvatarStyle(leaderboard[0].fullName, leaderboard[0].userId)['background']}">
+                    {{getInitials(leaderboard[0].fullName)}}
+                  </div>
+                </div>
+                <div class="podium-name">{{leaderboard[0].fullName}}</div>
+              </div>
+              
+              <!-- #2 -->
+              <div *ngIf="leaderboard.length > 1" class="podium-item podium-2">
+                <div class="podium-rank">2</div>
+                <div class="podium-avatar">
+                  <img 
+                    *ngIf="getUserAvatar(leaderboard[1].userId, leaderboard[1].avatarUrl)" 
+                    [src]="getUserAvatar(leaderboard[1].userId, leaderboard[1].avatarUrl)" 
+                    [alt]="leaderboard[1].fullName">
+                  <div 
+                    *ngIf="!getUserAvatar(leaderboard[1].userId, leaderboard[1].avatarUrl)" 
+                    class="avatar-placeholder"
+                    [ngStyle]="{'background': avatarService.getAvatarStyle(leaderboard[1].fullName, leaderboard[1].userId)['background']}">
+                    {{getInitials(leaderboard[1].fullName)}}
+                  </div>
+                </div>
+                <div class="podium-name">{{leaderboard[1].fullName}}</div>
+              </div>
+              
+              <!-- #3 -->
+              <div *ngIf="leaderboard.length > 2" class="podium-item podium-3">
+                <div class="podium-rank">3</div>
+                <div class="podium-avatar">
+                  <img 
+                    *ngIf="getUserAvatar(leaderboard[2].userId, leaderboard[2].avatarUrl)" 
+                    [src]="getUserAvatar(leaderboard[2].userId, leaderboard[2].avatarUrl)" 
+                    [alt]="leaderboard[2].fullName">
+                  <div 
+                    *ngIf="!getUserAvatar(leaderboard[2].userId, leaderboard[2].avatarUrl)" 
+                    class="avatar-placeholder"
+                    [ngStyle]="{'background': avatarService.getAvatarStyle(leaderboard[2].fullName, leaderboard[2].userId)['background']}">
+                    {{getInitials(leaderboard[2].fullName)}}
+                  </div>
+                </div>
+                <div class="podium-name">{{leaderboard[2].fullName}}</div>
+              </div>
+            </div>
+
+            <button class="btn-view-all" (click)="switchTab('leaderboard')">
+              Xem tất cả
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Categories Widget -->
+        <div class="widget categories-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">CHỦ ĐỀ</h3>
+          </div>
+          <div class="widget-content">
+            <button 
+              class="category-item" 
+              [class.active]="selectedCategory === null"
+              (click)="filterByCategory(null)">
+              <span class="category-name">Tất cả</span>
+              <span class="category-count">({{posts.length}})</span>
+            </button>
+            <button 
+              *ngFor="let cat of categories" 
+              class="category-item"
+              [class.active]="selectedCategory === cat"
+              (click)="filterByCategory(cat)">
+              <span class="category-name">{{cat}}</span>
+              <span class="category-count">({{getCategoryCount(cat)}})</span>
+            </button>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Create Post Dialog -->
+<app-create-post-dialog (postCreated)="onPostCreated($event)"></app-create-post-dialog>

@@ -1,0 +1,100 @@
+<div class="notification-bell-container">
+  <!-- Bell Icon with Badge -->
+  <button class="bell-button" (click)="toggleDropdown()" [class.has-unread]="unreadCount() > 0">
+    <i class="fas fa-bell"></i>
+    @if (unreadCount() > 0) {
+      <span class="badge">{{ unreadCount() > 99 ? '99+' : unreadCount() }}</span>
+    }
+  </button>
+
+  <!-- Dropdown Panel -->
+  @if (isOpen()) {
+    <div class="notification-dropdown">
+      <!-- Header -->
+      <div class="dropdown-header">
+        <h3>Thông báo</h3>
+        <button class="close-btn" (click)="closeDropdown()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button 
+          class="tab" 
+          [class.active]="activeTab() === 'all'"
+          (click)="switchTab('all')">
+          Tất cả
+        </button>
+        <button 
+          class="tab" 
+          [class.active]="activeTab() === 'unread'"
+          (click)="switchTab('unread')">
+          Chưa đọc
+          @if (unreadCount() > 0) {
+            <span class="tab-badge">{{ unreadCount() }}</span>
+          }
+        </button>
+        @if (unreadCount() > 0) {
+          <button class="mark-all-btn" (click)="markAllAsRead()">
+            <i class="fas fa-check-double"></i>
+          </button>
+        }
+      </div>
+
+      <!-- Notifications List -->
+      <div class="notifications-list">
+        @if (filteredNotifications().length === 0) {
+          <div class="empty-state">
+            <i class="fas fa-bell-slash"></i>
+            <p>Không có thông báo mới</p>
+          </div>
+        } @else {
+          @for (notification of filteredNotifications(); track notification.id) {
+            <div 
+              class="notification-item" 
+              [class.unread]="!notification.isRead"
+              (click)="onNotificationClick(notification)">
+              
+              <!-- Avatar or Icon -->
+              <div class="notification-avatar">
+                @if (notification.actorAvatarUrl) {
+                  <img [src]="notification.actorAvatarUrl" [alt]="notification.actorName || 'User'">
+                } @else {
+                  <div class="icon-placeholder">
+                    {{ getNotificationIcon(notification.type) }}
+                  </div>
+                }
+              </div>
+
+              <!-- Content -->
+              <div class="notification-content">
+                <div class="notification-title">{{ notification.title }}</div>
+                <div class="notification-message">{{ notification.message }}</div>
+                <div class="notification-time">{{ getTimeAgo(notification.createdAt) }}</div>
+              </div>
+
+              <!-- Unread Indicator -->
+              @if (!notification.isRead) {
+                <div class="unread-dot"></div>
+              }
+
+              <!-- Delete Button -->
+              <button 
+                class="delete-btn" 
+                (click)="deleteNotification($event, notification.id)"
+                title="Xóa thông báo">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Backdrop -->
+  @if (isOpen()) {
+    <div class="backdrop" (click)="closeDropdown()"></div>
+  }
+</div>

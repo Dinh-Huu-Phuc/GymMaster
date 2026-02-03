@@ -1,0 +1,49 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>🏋️ Đăng Nhập Staff/PT</h1>
+      <p>Đăng nhập để truy cập hệ thống quản lý</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="username">Tên đăng nhập</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          [(ngModel)]="username"
+          placeholder="Nhập tên đăng nhập"
+          [disabled]="isLoading"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Nhập mật khẩu"
+          [disabled]="isLoading"
+          required
+        />
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        ❌ {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="login-button" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Đăng Nhập</span>
+        <span *ngIf="isLoading">Đang đăng nhập...</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>Dành cho nhân viên và Personal Trainer</p>
+    </div>
+  </div>
+</div>

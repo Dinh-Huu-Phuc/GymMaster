@@ -1,0 +1,36 @@
+<div *ngIf="isOpen" class="dialog-overlay" (click)="onOverlayClick()">
+  <div class="dialog-container" (click)="onDialogClick($event)">
+    <!-- Dialog Header -->
+    <div class="dialog-header">
+      <h2 class="dialog-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        Xác nhận xóa bài viết
+      </h2>
+    </div>
+
+    <!-- Dialog Content -->
+    <div class="dialog-content">
+      <p class="dialog-message">Bạn có chắc chắn muốn xóa bài viết này?</p>
+      <div class="post-title-display">
+        <i class="fas fa-file-alt"></i>
+        <span class="post-title">{{ data.postTitle }}</span>
+      </div>
+      <div class="warning-message">
+        <i class="fas fa-info-circle"></i>
+        <span>Hành động này không thể hoàn tác!</span>
+      </div>
+    </div>
+
+    <!-- Dialog Actions -->
+    <div class="dialog-actions">
+      <button class="btn btn-cancel" (click)="onCancel()">
+        <i class="fas fa-times"></i>
+        Hủy
+      </button>
+      <button class="btn btn-confirm" (click)="onConfirm()">
+        <i class="fas fa-trash"></i>
+        Xóa
+      </button>
+    </div>
+  </div>
+</div>

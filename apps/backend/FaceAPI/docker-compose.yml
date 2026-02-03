@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  face-api:
+    build: .
+    container_name: gym-face-api
+    ports:
+      - "8000:8000"
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - DEBUG=True
+      - CORS_ORIGINS=http://localhost:4200,http://localhost:4201,http://localhost:5171
+      - FACE_MATCH_THRESHOLD=0.8
+      - LIVENESS_THRESHOLD=0.25
+      - CSHARP_API_URL=http://host.docker.internal:5171/api
+      - USE_GPU=False
+    volumes:
+      - ./:/app
+    restart: unless-stopped
+    networks:
+      - gym-network
+
+networks:
+  gym-network:
+    driver: bridge

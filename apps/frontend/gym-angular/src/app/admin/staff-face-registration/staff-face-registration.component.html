@@ -1,0 +1,91 @@
+<div class="face-registration-container">
+  <!-- Camera Full Screen -->
+  <div class="camera-fullscreen">
+    <!-- Video Container -->
+    <div class="video-container">
+      <video #video autoplay playsinline></video>
+      <canvas #canvas></canvas>
+    </div>
+
+    <!-- Overlay UI -->
+    <div class="overlay-ui">
+      <!-- Top Tabs - 3 Poses -->
+      <div class="pose-tabs">
+        <div class="pose-tab" [class.active]="currentPose === 'STRAIGHT'"
+          [class.completed]="capturedDescriptors['STRAIGHT']">
+          <span class="tab-icon">👤</span>
+          <span class="tab-text">THẲNG</span>
+          @if (capturedDescriptors['STRAIGHT']) {
+          <span class="check">✓</span>
+          }
+        </div>
+        <div class="pose-tab" [class.active]="currentPose === 'LEFT'" [class.completed]="capturedDescriptors['LEFT']">
+          <span class="tab-icon">⬅️</span>
+          <span class="tab-text">TRÁI</span>
+          @if (capturedDescriptors['LEFT']) {
+          <span class="check">✓</span>
+          }
+        </div>
+        <div class="pose-tab" [class.active]="currentPose === 'RIGHT'" [class.completed]="capturedDescriptors['RIGHT']">
+          <span class="tab-icon">➡️</span>
+          <span class="tab-text">PHẢI</span>
+          @if (capturedDescriptors['RIGHT']) {
+          <span class="check">✓</span>
+          }
+        </div>
+      </div>
+
+      <!-- Center Validation Message -->
+      <div class="validation-tooltip" [class.success]="isPoseValid" [class.error]="!isPoseValid"
+        [class.neutral]="!validationMessage">
+        {{ validationMessage }}
+      </div>
+
+      <!-- Bottom Section -->
+      <div class="bottom-section">
+        <!-- Hold Progress Bar -->
+        @if (isPoseValid && holdDuration > 0 && !showCompletionModal) {
+        <div class="hold-progress-container">
+          <div class="progress-label">Giữ nguyên...</div>
+          <div class="hold-progress-bar">
+            <div class="hold-progress-fill" [style.width.%]="holdProgress"></div>
+          </div>
+        </div>
+        }
+
+        <!-- Skip Button -->
+        <button class="btn-skip" (click)="skipRegistration()" [disabled]="isProcessing || showCompletionModal">
+          <span class="skip-icon">✕</span>
+          BỎ QUA
+        </button>
+      </div>
+    </div>
+
+    <!-- Completion Modal -->
+    @if (showCompletionModal) {
+    <div class="completion-modal-overlay">
+      <div class="completion-modal">
+        <div class="success-icon">
+          <div class="checkmark">✓</div>
+        </div>
+        <h2>Hoàn thành quét Face ID!</h2>
+        <p>Bạn đã quét thành công cả 3 góc độ</p>
+        <div class="poses-summary">
+          <span class="pose-item">👤 Thẳng</span>
+          <span class="pose-item">⬅️ Trái</span>
+          <span class="pose-item">➡️ Phải</span>
+        </div>
+
+        <button class="btn-confirm" (click)="confirmRegistration()" [disabled]="isRegistering">
+          @if (isRegistering) {
+          <span class="spinner"></span>
+          <span>Đang lưu...</span>
+          } @else {
+          <span>Xác nhận & Lưu</span>
+          }
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

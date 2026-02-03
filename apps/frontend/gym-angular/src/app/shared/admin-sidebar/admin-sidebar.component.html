@@ -1,0 +1,117 @@
+<aside class="admin-sidebar">
+  <div class="admin-logo">
+    <div class="logo-content">
+      <h2>GYM<span style="color: var(--primary);">MASTER</span></h2>
+      <p>ADMIN PANEL</p>
+    </div>
+    <!-- ✅ Notification Bell for Admin -->
+    <div class="admin-notification-bell">
+      <app-notification-bell></app-notification-bell>
+    </div>
+  </div>
+
+  <nav class="admin-nav">
+    <!-- Dashboard - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('dashboard')" routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-chart-line"></i>
+      <span>Dashboard</span>
+    </a>
+    
+    <!-- Members - Only for Admin/Manager/Staff -->
+    <a *ngIf="canAccessMenu('members')" routerLink="/admin/members" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-users"></i>
+      <span>Quản lý Hội viên</span>
+    </a>
+    
+    <!-- Trainers - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('trainers')" routerLink="/admin/trainers" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-dumbbell"></i>
+      <span>Quản lý PT</span>
+    </a>
+    
+    <!-- Plans - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('plans')" routerLink="/admin/plans" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-receipt"></i>
+      <span>Gói đã mua</span>
+    </a>
+    
+    <!-- Membership Plans - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('membership-plans')" routerLink="/admin/membership-plans" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-id-card"></i>
+      <span>Quản lý Gói tập</span>
+    </a>
+    
+    <!-- PT Bookings - Visible for ALL roles (Admin, Manager, Staff, PT) -->
+    <a routerLink="/admin/bookings" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Lịch PT</span>
+    </a>
+    
+    <!-- PT Schedule - Only for Staff and PT roles -->
+    <a *ngIf="canAccessMenu('pt-schedule')" routerLink="/admin/pt-schedule" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-calendar-check"></i>
+      <span>Lịch Rảnh</span>
+    </a>
+    
+    <!-- My Ratings - Only for Staff and PT roles -->
+    <a *ngIf="canAccessMenu('my-ratings')" routerLink="/admin/my-ratings" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-star"></i>
+      <span>Xem Đánh Giá</span>
+    </a>
+    
+    <!-- PT Commissions - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('commissions')" routerLink="/admin/commissions" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-money-bill-wave"></i>
+      <span>Hoa Hồng PT</span>
+    </a>
+    
+    <!-- Staff - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('staff')" routerLink="/admin/staff" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-user-tie"></i>
+      <span>Quản lý Nhân viên</span>
+    </a>
+    
+    <!-- Products - Only for Admin/Manager/Staff -->
+    <a *ngIf="canAccessMenu('products')" routerLink="/admin/products" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-box"></i>
+      <span>Sản phẩm</span>
+    </a>
+    
+    <!-- Orders - Only for Admin/Manager/Staff -->
+    <a *ngIf="canAccessMenu('orders')" routerLink="/admin/orders" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-shopping-cart"></i>
+      <span>Đơn hàng</span>
+    </a>
+    
+    <!-- Posts - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('posts')" routerLink="/admin/posts" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-newspaper"></i>
+      <span>Bài viết</span>
+    </a>
+    
+    <!-- Post Management - HIDDEN (functionality merged into Posts page) -->
+    <!-- <a *ngIf="canAccessMenu('post-management')" routerLink="/admin/post-management" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-tasks"></i>
+      <span>Quản lý Bài viết</span>
+    </a> -->
+    
+    <!-- Analytics - Only for Admin/Manager -->
+    <a *ngIf="canAccessMenu('analytics')" routerLink="/admin/analytics" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-chart-bar"></i>
+      <span>Báo cáo</span>
+    </a>
+    
+    <!-- Settings - Only for Admin -->
+    <a *ngIf="canAccessMenu('settings')" routerLink="/admin/settings" routerLinkActive="active" class="nav-item">
+      <i class="fas fa-cog"></i>
+      <span>Cài đặt</span>
+    </a>
+  </nav>
+
+  <div class="admin-logout">
+    <button class="btn-logout" (click)="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Đăng xuất</span>
+    </button>
+  </div>
+</aside>

@@ -1,0 +1,199 @@
+<div class="success-container">
+  <div class="success-card">
+    <!-- Payment Status Banner -->
+    <div *ngIf="paymentStatus === 'success'" class="payment-status success">
+      <i class="fas fa-check-circle"></i>
+      <span>Thanh toán thành công qua {{ paymentMethod || 'hệ thống' }}</span>
+    </div>
+    
+    <div *ngIf="paymentStatus === 'failed'" class="payment-status failed">
+      <i class="fas fa-times-circle"></i>
+      <span>Thanh toán thất bại. Vui lòng liên hệ hỗ trợ.</span>
+    </div>
+    
+    <div class="success-icon">
+      <i class="fas fa-check"></i>
+    </div>
+    
+    <h1 style="font-size: 32px; margin-bottom: 15px; color: var(--primary); font-family: var(--font-heading);">
+      CHÚC MỪNG!
+    </h1>
+    
+    <h2 style="font-size: 24px; margin-bottom: 20px; color: var(--text-white);">
+      Đăng Ký Thành Công
+    </h2>
+    
+    <p style="color: var(--text-gray); margin-bottom: 30px; font-size: 16px; line-height: 1.6;">
+      Chào mừng bạn đến với gia đình GymMaster Elite! Tài khoản của bạn đã được kích hoạt và sẵn sàng sử dụng.
+    </p>
+
+
+
+    <!-- Face ID Registration Prompt -->
+    <div style="background: linear-gradient(135deg, rgba(255, 77, 109, 0.2) 0%, rgba(255, 107, 53, 0.2) 100%); 
+                border: 2px solid rgba(255, 77, 109, 0.5); border-radius: 16px; padding: 25px; margin: 30px 0;">
+      <div style="text-align: center;">
+        <div style="font-size: 48px; margin-bottom: 15px;">🔴</div>
+        <h3 style="color: #ff4d6d; margin-bottom: 15px; font-size: 20px; font-weight: 700;">
+          ĐĂNG KÝ FACE ID CHECK-IN
+        </h3>
+        <p style="color: #ccc; margin-bottom: 20px; font-size: 14px;">
+          Đăng ký khuôn mặt để check-in nhanh chóng hơn chỉ trong 1 giây!
+        </p>
+        
+        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+          <h4 style="color: var(--primary); margin-bottom: 15px; font-size: 16px;">⭐ LỢI ÍCH:</h4>
+          <div style="display: grid; gap: 10px; text-align: left;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 20px;">⚡</span>
+              <span style="color: #ccc; font-size: 14px;">Check-in siêu nhanh chỉ trong 1 giây</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 20px;">🔒</span>
+              <span style="color: #ccc; font-size: 14px;">An toàn và bảo mật cao</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 20px;">📱</span>
+              <span style="color: #ccc; font-size: 14px;">Không cần mang theo thẻ hoặc điện thoại</span>
+            </div>
+          </div>
+        </div>
+        
+        <button (click)="goToFaceRegistration()" class="btn" 
+                style="padding: 15px 30px; background: linear-gradient(135deg, #ff4d6d 0%, #ff6b35 100%); width: 100%;">
+          <i class="fas fa-camera"></i> ĐĂNG KÝ FACE ID NGAY
+        </button>
+        <button (click)="skipFaceRegistration()" class="btn btn-outline" 
+                style="padding: 12px 30px; margin-top: 10px; width: 100%;">
+          Bỏ qua (có thể đăng ký sau)
+        </button>
+      </div>
+    </div>
+
+    <!-- Virtual Membership Card -->
+    <div class="membership-card">
+      <h3>GYMMASTER ELITE</h3>
+      <div class="membership-id">{{ memberId }}</div>
+      <div class="membership-details">
+        <div class="detail-item">
+          <span class="detail-label">Thành viên</span>
+          <span class="detail-value">{{ memberName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Gói tập</span>
+          <span class="detail-value">{{ selectedPlan }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Ngày bắt đầu</span>
+          <span class="detail-value">{{ startDate }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Hết hạn</span>
+          <span class="detail-value">{{ endDate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Information -->
+    <div style="background: linear-gradient(135deg, rgba(204, 255, 0, 0.1), rgba(0, 240, 255, 0.1)); 
+                border: 1px solid rgba(204, 255, 0, 0.3); border-radius: 12px; padding: 25px; margin: 30px 0;">
+      <h3 style="color: var(--primary); margin-bottom: 20px; text-align: center;">
+        <i class="fas fa-key"></i> THÔNG TIN ĐĂNG NHẬP
+      </h3>
+      
+      <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+        <div style="display: grid; gap: 15px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #ccc;">Mã thẻ hội viên:</span>
+            <span style="color: var(--primary); font-weight: 700; font-family: monospace;">{{ memberId }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #ccc;">Email:</span>
+            <span style="color: var(--text-white); font-weight: 600;">{{ memberEmail }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #ccc;">Mật khẩu:</span>
+            <span style="color: var(--secondary); font-weight: 600;">Mật khẩu bạn vừa tạo</span>
+          </div>
+        </div>
+      </div>
+      
+      <div style="text-align: center;">
+        <p style="color: #ccc; font-size: 14px; margin-bottom: 15px;">
+          <i class="fas fa-info-circle"></i> Sử dụng mã thẻ hoặc email để đăng nhập vào hệ thống
+        </p>
+        <button (click)="goToLogin()" class="btn btn-outline" style="padding: 12px 30px;">
+          <i class="fas fa-sign-in-alt"></i> ĐĂNG NHẬP NGAY
+        </button>
+      </div>
+    </div>
+
+    <!-- Next Steps -->
+    <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 25px; margin: 30px 0; text-align: left;">
+      <h3 style="color: var(--primary); margin-bottom: 20px; text-align: center;">
+        <i class="fas fa-rocket"></i> BƯỚC TIẾP THEO
+      </h3>
+      
+      <div style="display: grid; gap: 15px;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <div style="width: 40px; height: 40px; background: var(--primary); border-radius: 50%; 
+                      display: flex; align-items: center; justify-content: center; color: #000; font-weight: 700;">1</div>
+          <div>
+            <h4 style="margin-bottom: 5px; color: var(--text-white);">Tải App GymMaster</h4>
+            <p style="color: var(--text-gray); font-size: 14px; margin: 0;">Quét QR code tại phòng tập hoặc tải từ App Store/Google Play</p>
+          </div>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <div style="width: 40px; height: 40px; background: var(--secondary); border-radius: 50%; 
+                      display: flex; align-items: center; justify-content: center; color: #000; font-weight: 700;">2</div>
+          <div>
+            <h4 style="margin-bottom: 5px; color: var(--text-white);">Đặt Lịch Orientation</h4>
+            <p style="color: var(--text-gray); font-size: 14px; margin: 0;">Buổi hướng dẫn miễn phí với PT để làm quen thiết bị</p>
+          </div>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <div style="width: 40px; height: 40px; background: var(--accent); border-radius: 50%; 
+                      display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;">3</div>
+          <div>
+            <h4 style="margin-bottom: 5px; color: var(--text-white);">Tham Gia Cộng Đồng</h4>
+            <p style="color: var(--text-gray); font-size: 14px; margin: 0;">Kết nối với hơn 2000+ thành viên và tham gia thử thách</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+      <button (click)="goToDashboard()" class="btn" style="padding: 15px 30px;">
+        <i class="fas fa-tachometer-alt"></i> VÀO DASHBOARD
+      </button>
+      <button (click)="goToPTBooking()" class="btn btn-outline" style="padding: 15px 30px;">
+        <i class="fas fa-calendar-plus"></i> ĐẶT LỊCH PT
+      </button>
+    </div>
+
+    <!-- Contact Info -->
+    <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--glass-border);">
+      <h4 style="color: var(--text-white); margin-bottom: 15px;">Cần hỗ trợ?</h4>
+      <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+        <div style="text-align: center;">
+          <i class="fas fa-phone" style="color: var(--primary); margin-bottom: 5px;"></i>
+          <div style="font-size: 14px; color: var(--text-gray);">Hotline</div>
+          <div style="font-weight: 700; color: var(--text-white);">1900 1234</div>
+        </div>
+        <div style="text-align: center;">
+          <i class="fas fa-envelope" style="color: var(--secondary); margin-bottom: 5px;"></i>
+          <div style="font-size: 14px; color: var(--text-gray);">Email</div>
+          <div style="font-weight: 700; color: var(--text-white);">support@gymmaster.com</div>
+        </div>
+        <div style="text-align: center;">
+          <i class="fas fa-map-marker-alt" style="color: var(--accent); margin-bottom: 5px;"></i>
+          <div style="font-size: 14px; color: var(--text-gray);">Địa chỉ</div>
+          <div style="font-weight: 700; color: var(--text-white);">123 Fitness St, HCM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

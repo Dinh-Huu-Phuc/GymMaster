@@ -1,0 +1,200 @@
+<div class="admin-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+  
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>💰 Hoa Hồng PT</h1>
+      <p style="color: #999; margin-top: 0.5rem;">Quản lý và thống kê hoa hồng huấn luyện viên</p>
+    </header>
+    
+    <div class="content-container">
+      <!-- View Tabs -->
+      <div class="view-tabs">
+        <button 
+          class="tab-button"
+          [class.active]="currentView === 'sessions'"
+          (click)="switchView('sessions')">
+          <i class="fas fa-list"></i> Buổi tập đã hoàn thành
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="currentView === 'by-pt'"
+          (click)="switchView('by-pt')">
+          <i class="fas fa-user-tie"></i> Thống kê theo PT
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="currentView === 'by-month'"
+          (click)="switchView('by-month')">
+          <i class="fas fa-calendar-alt"></i> Thống kê theo tháng
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-section">
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filter-group">
+            <label>Từ ngày</label>
+            <input type="date" formControlName="fromDate" class="filter-input">
+          </div>
+          
+          <div class="filter-group">
+            <label>Đến ngày</label>
+            <input type="date" formControlName="toDate" class="filter-input">
+          </div>
+          
+          <div class="filter-group">
+            <label>Huấn luyện viên</label>
+            <select formControlName="trainerId" class="filter-input">
+              <option value="">Tất cả PT</option>
+              <option *ngFor="let trainer of trainers" [value]="trainer.id">
+                {{trainer.name}}
+              </option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label>Tháng</label>
+            <input type="month" formControlName="month" class="filter-input">
+          </div>
+          
+          <div class="filter-actions">
+            <button type="button" class="btn-apply" (click)="applyFilters()">
+              <i class="fas fa-filter"></i> Lọc
+            </button>
+            <button type="button" class="btn-clear" (click)="clearFilters()">
+              <i class="fas fa-times"></i> Xóa
+            </button>
+          </div>
+        </form>
+        
+        <!-- Active Filters Display -->
+        <div *ngIf="hasActiveFilters()" class="active-filters">
+          <i class="fas fa-filter"></i>
+          <span>{{getActiveFiltersText()}}</span>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading">
+        <div class="loading-spinner"></div>
+        <p>Đang tải dữ liệu...</p>
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="error && !loading" class="error-message">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{error}}</span>
+      </div>
+
+      <!-- Data Views -->
+      <div *ngIf="!loading && !error" class="data-section">
+        <!-- Sessions View -->
+        <div *ngIf="currentView === 'sessions'" class="table-container">
+          <div *ngIf="commissionDetails.length === 0" class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>Chưa có buổi tập nào hoàn thành</p>
+          </div>
+          
+          <table *ngIf="commissionDetails.length > 0" class="data-table">
+            <thead>
+              <tr>
+                <th>Ngày hoàn thành</th>
+                <th>Huấn luyện viên</th>
+                <th>Hội viên</th>
+                <th class="price-col">Giá buổi tập</th>
+                <th class="gym-revenue-col">Doanh thu Gym (30%)</th>
+                <th class="pt-commission-col">Hoa hồng PT (70%)</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of commissionDetails">
+                <td>{{item.completedAt | date:'dd/MM/yyyy HH:mm'}}</td>
+                <td><strong>{{item.trainerName}}</strong></td>
+                <td>{{item.memberName}}</td>
+                <td class="price-col">{{formatCurrency(item.sessionPrice)}}</td>
+                <td class="gym-revenue-col">{{formatCurrency(item.gymRevenue)}}</td>
+                <td class="pt-commission-col">{{formatCurrency(item.ptCommission)}}</td>
+                <td><span class="status-badge">{{item.status}}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- By PT View -->
+        <div *ngIf="currentView === 'by-pt'" class="table-container">
+          <div *ngIf="commissionByPT.length === 0" class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>Chưa có dữ liệu thống kê</p>
+          </div>
+          
+          <table *ngIf="commissionByPT.length > 0" class="data-table">
+            <thead>
+              <tr>
+                <th>Huấn luyện viên</th>
+                <th>Tổng số buổi</th>
+                <th>Tổng doanh thu</th>
+                <th class="pt-commission-col">Tổng hoa hồng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of commissionByPT">
+                <td><strong>{{item.trainerName}}</strong></td>
+                <td class="text-center">{{item.totalSessions}}</td>
+                <td>{{formatCurrency(item.totalRevenue)}}</td>
+                <td class="pt-commission-col">{{formatCurrency(item.totalCommission)}}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td><strong>TỔNG CỘNG</strong></td>
+                <td class="text-center"><strong>{{getTotalSessionsByPT()}}</strong></td>
+                <td><strong>{{formatCurrency(getTotalRevenuByPT())}}</strong></td>
+                <td class="pt-commission-col"><strong>{{formatCurrency(getTotalCommissionByPT())}}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- By Month View -->
+        <div *ngIf="currentView === 'by-month'" class="table-container">
+          <div *ngIf="commissionByMonth.length === 0" class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>Chưa có dữ liệu thống kê</p>
+          </div>
+          
+          <table *ngIf="commissionByMonth.length > 0" class="data-table">
+            <thead>
+              <tr>
+                <th>Tháng/Năm</th>
+                <th>Tổng số buổi</th>
+                <th>Tổng doanh thu</th>
+                <th class="gym-revenue-col">Doanh thu Gym (30%)</th>
+                <th class="pt-commission-col">Hoa hồng PT (70%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of commissionByMonth">
+                <td><strong>{{formatMonthYear(item.month, item.year)}}</strong></td>
+                <td class="text-center">{{item.totalSessions}}</td>
+                <td>{{formatCurrency(item.totalRevenue)}}</td>
+                <td class="gym-revenue-col">{{formatCurrency(item.totalGymRevenue)}}</td>
+                <td class="pt-commission-col">{{formatCurrency(item.totalPTCommission)}}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td><strong>TỔNG CỘNG</strong></td>
+                <td class="text-center"><strong>{{getTotalSessionsByMonth()}}</strong></td>
+                <td><strong>{{formatCurrency(getTotalRevenueByMonth())}}</strong></td>
+                <td class="gym-revenue-col"><strong>{{formatCurrency(getTotalGymRevenueByMonth())}}</strong></td>
+                <td class="pt-commission-col"><strong>{{formatCurrency(getTotalPTCommissionByMonth())}}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

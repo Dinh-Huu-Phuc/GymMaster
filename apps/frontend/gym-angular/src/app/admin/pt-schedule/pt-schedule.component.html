@@ -1,0 +1,231 @@
+<div class="admin-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="admin-main">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <h1>
+            <i class="fas fa-calendar-alt" style="color: #ccff00;"></i> 
+            {{ isSuperAdmin ? 'Lịch Rảnh Của Các PT' : 'Lịch Rảnh Của Tôi' }}
+          </h1>
+          <p>{{ isSuperAdmin ? 'Xem tất cả lịch rảnh của các PT trong hệ thống' : 'Quản lý thời gian rảnh để nhận đặt lịch từ khách hàng' }}</p>
+        </div>
+        <div class="header-right" *ngIf="!isSuperAdmin">
+          <button class="btn-primary" (click)="toggleAddForm()">
+            <i class="fas" [class.fa-plus]="!showAddModal" [class.fa-times]="showAddModal"></i>
+            {{ showAddModal ? 'Đóng Form' : 'Thêm Lịch Rảnh' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD FORM - Inline (appears on page, not overlay) - Only for Staff -->
+    <div class="form-container" *ngIf="showAddModal && !isSuperAdmin">
+      <div class="form-header">
+        <h2><i class="fas fa-calendar-plus"></i> Thêm Lịch Rảnh Mới</h2>
+      </div>
+
+      <form class="availability-form-inline" (ngSubmit)="addAvailability()">
+        <div class="inline-form-row">
+          <div class="form-group">
+            <label>Ngày trong tuần *</label>
+            <select [(ngModel)]="availabilityForm.dayOfWeek" name="dayOfWeek" required class="form-control">
+              <option *ngFor="let day of days" [value]="day.value">{{ day.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Giờ bắt đầu *</label>
+            <select [(ngModel)]="availabilityForm.startTime" name="startTime" required class="form-control">
+              <option *ngFor="let time of timeSlots" [value]="time">{{ time }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Giờ kết thúc *</label>
+            <select [(ngModel)]="availabilityForm.endTime" name="endTime" required class="form-control">
+              <option *ngFor="let time of timeSlots" [value]="time">{{ time }}</option>
+            </select>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label-inline">
+              <input type="checkbox" [(ngModel)]="availabilityForm.isAvailable" name="isAvailable">
+              <span>Đang rảnh</span>
+            </label>
+          </div>
+
+          <div class="form-actions-inline">
+            <button type="submit" class="btn-primary btn-small">
+              <i class="fas fa-save"></i> Lưu
+            </button>
+            <button type="button" class="btn-secondary btn-small" (click)="toggleAddForm()">
+              <i class="fas fa-times"></i> Hủy
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- EDIT FORM - Inline - Only for Staff -->
+    <div class="form-container" *ngIf="showEditModal && !isSuperAdmin">
+      <div class="form-header">
+        <h2><i class="fas fa-edit"></i> Chỉnh Sửa Lịch Rảnh</h2>
+      </div>
+
+      <form class="availability-form-inline" (ngSubmit)="updateAvailability()">
+        <div class="inline-form-row">
+          <div class="form-group">
+            <label>Ngày trong tuần</label>
+            <input type="text" [value]="getDayName(availabilityForm.dayOfWeek)" readonly class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label>Giờ bắt đầu *</label>
+            <select [(ngModel)]="availabilityForm.startTime" name="startTime" required class="form-control">
+              <option *ngFor="let time of timeSlots" [value]="time">{{ time }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Giờ kết thúc *</label>
+            <select [(ngModel)]="availabilityForm.endTime" name="endTime" required class="form-control">
+              <option *ngFor="let time of timeSlots" [value]="time">{{ time }}</option>
+            </select>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label-inline">
+              <input type="checkbox" [(ngModel)]="availabilityForm.isAvailable" name="isAvailable">
+              <span>Đang rảnh</span>
+            </label>
+          </div>
+
+          <div class="form-actions-inline">
+            <button type="submit" class="btn-primary btn-small">
+              <i class="fas fa-save"></i> Cập Nhật
+            </button>
+            <button type="button" class="btn-secondary btn-small" (click)="closeModals()">
+              <i class="fas fa-times"></i> Hủy
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Schedule Grid - Staff View (Own Schedule) -->
+    <div class="schedule-grid" *ngIf="!isSuperAdmin">
+      <div *ngFor="let day of days" class="day-column">
+        <div class="day-header">
+          <h3>{{ day.name }}</h3>
+          <button class="btn-add-small" (click)="openAddModal(day.value)" title="Thêm lịch rảnh">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+
+        <div class="time-slots">
+          <div *ngIf="getAvailabilitiesForDay(day.value).length === 0" class="no-slots">
+            <i class="fas fa-calendar-times"></i>
+            <p>Chưa có lịch rảnh</p>
+          </div>
+
+          <div *ngFor="let avail of getAvailabilitiesForDay(day.value)" class="time-slot"
+            [class.unavailable]="!avail.isAvailable">
+            <div class="slot-time">
+              <i class="fas fa-clock"></i>
+              {{ formatTimeDisplay(avail.startTime) }} - {{ formatTimeDisplay(avail.endTime) }}
+            </div>
+            <div class="slot-status">
+              <span class="status-badge" [class.active]="avail.isAvailable">
+                {{ avail.isAvailable ? 'Rảnh' : 'Không rảnh' }}
+              </span>
+            </div>
+            <div class="slot-actions">
+              <button class="btn-edit-small" (click)="openEditModal(avail)" title="Sửa">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn-delete-small" (click)="deleteAvailability(avail.id)" title="Xóa">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schedule Grid - SuperAdmin View (All PTs) -->
+    <div class="schedule-grid-admin" *ngIf="isSuperAdmin">
+      <div *ngIf="getStaffIds().length === 0" class="no-data">
+        <i class="fas fa-calendar-times"></i>
+        <h3>Chưa có PT nào đăng ký lịch rảnh</h3>
+        <p>Các PT cần đăng nhập và thêm lịch rảnh của họ</p>
+      </div>
+
+      <div *ngFor="let staffId of getStaffIds()" class="pt-schedule-section">
+        <div class="pt-header">
+          <div class="pt-info">
+            <i class="fas fa-user-tie"></i>
+            <h2>{{ getStaffName(staffId) }}</h2>
+            <span class="pt-id">ID: {{ staffId }}</span>
+          </div>
+          <div class="pt-stats">
+            <span class="stat-badge">
+              <i class="fas fa-calendar-check"></i>
+              {{ getStaffAvailabilities(staffId).length }} lịch rảnh
+            </span>
+          </div>
+        </div>
+
+        <div class="schedule-grid">
+          <div *ngFor="let day of days" class="day-column">
+            <div class="day-header">
+              <h3>{{ day.name }}</h3>
+            </div>
+
+            <div class="time-slots">
+              <div *ngIf="getStaffAvailabilitiesForDay(staffId, day.value).length === 0" class="no-slots">
+                <i class="fas fa-calendar-times"></i>
+                <p>Chưa có lịch</p>
+              </div>
+
+              <div *ngFor="let avail of getStaffAvailabilitiesForDay(staffId, day.value)" class="time-slot"
+                [class.unavailable]="!avail.isAvailable">
+                <div class="slot-time">
+                  <i class="fas fa-clock"></i>
+                  {{ formatTimeDisplay(avail.startTime) }} - {{ formatTimeDisplay(avail.endTime) }}
+                </div>
+                <div class="slot-status">
+                  <span class="status-badge" [class.active]="avail.isAvailable">
+                    {{ avail.isAvailable ? 'Rảnh' : 'Không rảnh' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions" *ngIf="!isSuperAdmin">
+      <h3><i class="fas fa-info-circle"></i> Hướng dẫn</h3>
+      <ul>
+        <li>Thêm các khung giờ rảnh trong tuần để khách hàng có thể đặt lịch</li>
+        <li>Mỗi khung giờ nên dài ít nhất 1 tiếng</li>
+        <li>Các khung giờ không được trùng lặp</li>
+        <li>Bạn có thể tạm thời tắt lịch rảnh bằng cách chuyển trạng thái sang "Không rảnh"</li>
+      </ul>
+    </div>
+
+    <div class="instructions" *ngIf="isSuperAdmin">
+      <h3><i class="fas fa-info-circle"></i> Thông tin</h3>
+      <ul>
+        <li>Đây là trang xem tổng quan lịch rảnh của tất cả PT trong hệ thống</li>
+        <li>Chỉ các PT mới có thể thêm/sửa/xóa lịch rảnh của họ</li>
+        <li>SuperAdmin chỉ có quyền xem, không thể chỉnh sửa</li>
+      </ul>
+    </div>
+  </main>
+</div>

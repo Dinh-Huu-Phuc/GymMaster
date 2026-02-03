@@ -1,0 +1,46 @@
+.star-rating-container {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.star {
+  font-size: 24px;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+/* Interactive mode styles */
+.star.interactive {
+  cursor: pointer;
+  color: #ddd;
+}
+
+.star.interactive:hover {
+  transform: scale(1.2);
+}
+
+.star.interactive.filled {
+  color: #ffd700;
+}
+
+.star.interactive:focus {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Readonly mode styles */
+.star.readonly {
+  cursor: default;
+  color: #ddd;
+}
+
+.star.readonly.filled {
+  color: #ffd700;
+}
+
+/* Hover effect for interactive stars */
+.star.interactive:not(.filled):hover {
+  color: #ffed4e;
+}

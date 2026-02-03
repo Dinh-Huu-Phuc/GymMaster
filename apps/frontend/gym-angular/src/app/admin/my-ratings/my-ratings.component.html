@@ -1,0 +1,116 @@
+<div class="admin-layout">
+  <!-- Shared Sidebar Component -->
+  <app-admin-sidebar></app-admin-sidebar>
+  
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>{{ isAdmin ? 'Tất Cả Đánh Giá PT' : 'Đánh Giá Của Tôi' }}</h1>
+      <p style="color: #999; margin-top: 0.5rem;">
+        {{ isAdmin ? 'Xem tất cả đánh giá của các huấn luyện viên' : 'Xem đánh giá từ hội viên' }}
+      </p>
+    </header>
+    
+    <div class="content-container">
+      <!-- Stats Summary -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(76, 175, 80, 0.1);">
+            <i class="fas fa-star" style="color: #4CAF50;"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{averageRating.toFixed(1)}}</h3>
+            <p>Điểm trung bình</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(33, 150, 243, 0.1);">
+            <i class="fas fa-comments" style="color: #2196F3;"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{totalRatings}}</h3>
+            <p>Tổng đánh giá</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading">
+        <div class="loading-spinner"></div>
+        <p>Đang tải đánh giá...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="!loading && error" class="error-state">
+        <i class="fas fa-exclamation-circle"></i>
+        <p>{{error}}</p>
+        <button class="btn-retry" (click)="loadRatings()">
+          <i class="fas fa-redo"></i> Thử lại
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && !error && ratings.length === 0" class="empty-state">
+        <i class="fas fa-star"></i>
+        <p>Chưa có đánh giá nào</p>
+        <span>Hoàn thành buổi tập để nhận đánh giá từ hội viên</span>
+      </div>
+
+      <!-- Ratings List -->
+      <section *ngIf="!loading && !error && ratings.length > 0" class="section">
+        <div class="section-header">
+          <h2><i class="fas fa-list"></i> Danh sách đánh giá</h2>
+        </div>
+        
+        <div class="ratings-grid">
+          <div *ngFor="let rating of ratings" class="rating-card">
+            <div class="rating-header">
+              <div class="member-info">
+                <div class="member-avatar">
+                  <i class="fas fa-user"></i>
+                </div>
+                <div>
+                  <h3>{{rating.memberName}}</h3>
+                  <p class="booking-info" *ngIf="!isAdmin">
+                    <i class="fas fa-calendar"></i> {{formatDate(rating.bookingDate)}}
+                    <span class="separator">•</span>
+                    <i class="fas fa-clock"></i> {{formatTime(rating.startTime)}} - {{formatTime(rating.endTime)}}
+                  </p>
+                  <p class="booking-info" *ngIf="isAdmin">
+                    <i class="fas fa-dumbbell"></i> PT: {{rating.trainerName}}
+                    <span class="separator">•</span>
+                    <i class="fas fa-calendar"></i> {{formatDate(rating.bookingDate)}}
+                    <span class="separator">•</span>
+                    <i class="fas fa-clock"></i> {{formatTime(rating.startTime)}} - {{formatTime(rating.endTime)}}
+                  </p>
+                </div>
+              </div>
+              <div class="rating-badge" [style.background]="getRatingColor(rating.rating)">
+                <i class="fas fa-star"></i> {{rating.rating}}.0
+              </div>
+            </div>
+            
+            <div class="rating-stars">
+              <i *ngFor="let filled of getStarArray(rating.rating)" 
+                 class="fas fa-star" 
+                 [class.filled]="filled"></i>
+            </div>
+            
+            <div *ngIf="rating.review" class="rating-review">
+              <p>"{{rating.review}}"</p>
+            </div>
+            
+            <div class="rating-footer">
+              <span class="rating-date">
+                <i class="fas fa-clock"></i> {{formatDate(rating.createdAt)}}
+              </span>
+              <span class="booking-id">
+                #{{rating.bookingId}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

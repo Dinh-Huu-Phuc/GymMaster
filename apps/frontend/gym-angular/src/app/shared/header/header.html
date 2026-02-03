@@ -1,0 +1,102 @@
+<header>
+  <div class="container header-container">
+    <div class="logo">GYM<span style="color: var(--primary);">MASTER</span><br><span
+        style="font-size: 10px; letter-spacing: 5px; color: #fff; margin-left: 2px;">{{getPageTitle()}}</span></div>
+    
+    <!-- Modern Navigation -->
+    <nav class="nav-links">
+      @if (isAuthenticated && isAdmin) {
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-chart-line"></i>
+          <span>ADMIN<br>DASHBOARD</span>
+        </a>
+        @if (!isStaff) {
+          <a routerLink="/admin/members" routerLinkActive="active" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>QUẢN LÝ<br>THÀNH VIÊN</span>
+          </a>
+        }
+      } @else if (isAuthenticated && isMember) {
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
+          <i class="fas fa-home"></i>
+          <span>TRANG<br>CHỦ</span>
+        </a>
+      } @else {
+        <a href="#about" class="nav-item">
+          <i class="fas fa-info-circle"></i>
+          <span>GIỚI<br>THIỆU</span>
+        </a>
+        <a href="#features" class="nav-item">
+          <i class="fas fa-star"></i>
+          <span>TÍNH<br>NĂNG</span>
+        </a>
+        <a href="#membership" class="nav-item">
+          <i class="fas fa-tag"></i>
+          <span>GÓI TẬP<br>& GIÁ</span>
+        </a>
+        <a href="#gallery" class="nav-item">
+          <i class="fas fa-images"></i>
+          <span>HÌNH<br>ẢNH</span>
+        </a>
+      }
+      @if (isAuthenticated && isMember) {
+        <a routerLink="/news" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-newspaper"></i>
+          <span>CỘNG ĐỒNG &<br>TIN TỨC</span>
+        </a>
+      } @else if (!isAuthenticated) {
+        <a routerLink="/news" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-newspaper"></i>
+          <span>CỘNG ĐỒNG &<br>TIN TỨC</span>
+        </a>
+      }
+      @if (isAuthenticated && isMember) {
+        <a routerLink="/chat-ai" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-robot"></i>
+          <span>CHAT<br>AI</span>
+        </a>
+      }
+      @if (isAuthenticated && isMember) {
+        <a routerLink="/pt-booking" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-calendar-check"></i>
+          <span>ĐẶT<br>LỊCH PT</span>
+        </a>
+      }
+      @if (isAuthenticated && isMember) {
+        <a routerLink="/member/membership-renewal" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-id-card"></i>
+          <span>GIA HẠN<br>GÓI TẬP</span>
+        </a>
+      }
+      @if (isAuthenticated && isMember) {
+        <a routerLink="/store" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-shopping-bag"></i>
+          <span>CỬA<br>HÀNG</span>
+        </a>
+      } @else if (!isAuthenticated) {
+        <a routerLink="/store" routerLinkActive="active" class="nav-item">
+          <i class="fas fa-shopping-bag"></i>
+          <span>CỬA<br>HÀNG</span>
+        </a>
+      }
+    </nav>
+    
+    <!-- Notification Bell (only for authenticated users) -->
+    @if (isAuthenticated) {
+      <app-notification-bell></app-notification-bell>
+    }
+    
+    <div class="auth-buttons" id="auth-buttons">
+      @if (!isAuthenticated) {
+        <a routerLink="/auth/login" class="btn-login-nav">ĐĂNG<br>NHẬP</a>
+        <a routerLink="/auth/register" class="btn-register-nav">ĐĂNG KÝ<br>HỘI VIÊN</a>
+      } @else if (isAdmin) {
+        <a routerLink="/admin/dashboard" class="btn-login-nav">{{currentUser?.name}}<br>ADMIN</a>
+        <button class="btn-register-nav" (click)="logout()">ĐĂNG<br>XUẤT</button>
+      } @else {
+        <a routerLink="/member/profile" class="btn-login-nav">{{currentUser?.name}}<br>THÔNG TIN</a>
+        <button class="btn-register-nav" (click)="logout()">ĐĂNG<br>XUẤT</button>
+      }
+    </div>
+  </div>
+</header>

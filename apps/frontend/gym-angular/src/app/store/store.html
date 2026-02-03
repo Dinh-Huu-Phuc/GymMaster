@@ -1,0 +1,103 @@
+<!-- Cart Sidebar -->
+<app-cart-sidebar></app-cart-sidebar>
+
+<!-- Floating Cart Button -->
+<button class="cart-float" (click)="openCart()" title="Giỏ hàng">
+  <i class="fas fa-shopping-bag"></i>
+  @if (cartCount > 0) {
+    <span class="cart-count">{{cartCount}}</span>
+  }
+</button>
+
+<!-- Floating My Orders Button -->
+<button class="orders-float" (click)="navigateToOrders()" title="Đơn hàng của tôi">
+  <i class="fas fa-box"></i>
+</button>
+
+<!-- Hero Section -->
+<section class="store-hero">
+  <div class="container">
+    <div class="hero-content">
+      <span class="hero-badge">GYMMASTER STORE</span>
+      <h1>CỬA HÀNG <span class="text-gradient">THIẾT BỊ & BỔ SUNG</span></h1>
+      <p>Thiết bị tập luyện và thực phẩm bổ sung chất lượng cao cho hành trình fitness của bạn</p>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="store-main">
+  <div class="container">
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <h3>Danh mục sản phẩm</h3>
+        <span class="product-count">{{filteredProducts.length}} sản phẩm</span>
+      </div>
+      
+      <div class="category-pills">
+        @for (category of categories; track category.id) {
+          <button 
+            class="category-pill"
+            [class.active]="selectedCategory === category.id"
+            (click)="selectCategory(category.id)">
+            {{category.name}}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid">
+      @for (product of filteredProducts; track product.id) {
+        <div class="product-card">
+          <!-- Product Image -->
+          <div class="product-image">
+            <img [src]="product.image" [alt]="product.name">
+            @if (product.discount) {
+              <div class="discount-badge">-{{product.discount}}%</div>
+            }
+          </div>
+          
+          <!-- Product Info -->
+          <div class="product-info">
+            <span class="product-category">{{product.categoryName}}</span>
+            <h3 class="product-name">{{product.name}}</h3>
+            <p class="product-desc">{{product.description}}</p>
+            
+            <!-- Rating -->
+            <div class="product-rating">
+              @for (star of [1,2,3,4,5]; track star) {
+                <i class="fas fa-star" [class.filled]="star <= product.rating"></i>
+              }
+              <span class="rating-text">({{product.rating}}/5)</span>
+            </div>
+            
+            <!-- Price & Action -->
+            <div class="product-footer">
+              <div class="product-price">
+                @if (product.discount) {
+                  <span class="price-old">{{formatPrice(product.price)}}</span>
+                }
+                <span class="price-new">{{formatPrice(product.finalPrice)}}</span>
+              </div>
+              
+              <button class="btn-add-cart" (click)="addToCart(product)">
+                <i class="fas fa-shopping-cart"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Empty State -->
+    @if (filteredProducts.length === 0) {
+      <div class="empty-state">
+        <i class="fas fa-box-open"></i>
+        <h3>Không có sản phẩm</h3>
+        <p>Danh mục này chưa có sản phẩm nào</p>
+      </div>
+    }
+  </div>
+</section>

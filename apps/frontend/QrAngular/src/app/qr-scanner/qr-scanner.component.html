@@ -1,0 +1,121 @@
+<div class="scanner-container">
+  <!-- Header -->
+  <header class="scanner-header">
+    <div class="logo">
+      <h1>GYM<span>MASTER</span></h1>
+      <p>QR CHECK-IN SYSTEM</p>
+    </div>
+    <div class="stats-mini">
+      <div class="stat-mini">
+        <i class="fas fa-check-circle"></i>
+        <span>{{successfulCheckIns}}</span>
+      </div>
+      <div class="stat-mini denied">
+        <i class="fas fa-times-circle"></i>
+        <span>{{deniedCheckIns}}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="scanner-main">
+    <!-- Scanner Section -->
+    <div class="scanner-section">
+      <div class="scanner-box">
+        <div *ngIf="!isScanning && !scanResult" class="scanner-idle">
+          <i class="fas fa-qrcode"></i>
+          <h2>Sẵn sàng quét QR</h2>
+          <p>Nhấn nút bên dưới để bắt đầu quét thẻ hội viên</p>
+          <button class="btn-scan" (click)="startScanning()">
+            <i class="fas fa-camera"></i>
+            BẮT ĐẦU QUÉT
+          </button>
+        </div>
+
+        <div *ngIf="isScanning" class="scanner-active">
+          <div class="camera-frame">
+            <video #video class="camera-video" autoplay playsinline></video>
+            <canvas #canvas class="camera-canvas" style="display: none;"></canvas>
+            <div class="scan-line"></div>
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+          </div>
+          <p>Đưa mã QR vào khung hình</p>
+          <button class="btn-stop" (click)="stopScanning()">
+            <i class="fas fa-stop"></i>
+            DỪNG QUÉT
+          </button>
+        </div>
+
+        <div *ngIf="scanResult" class="scan-result" [class.success]="scanResult.success" [class.error]="!scanResult.success">
+          <div class="result-icon">
+            <i *ngIf="scanResult.success" class="fas fa-check-circle"></i>
+            <i *ngIf="!scanResult.success" class="fas fa-times-circle"></i>
+          </div>
+          
+          <div *ngIf="scanResult.member" class="member-info">
+            <h2>{{scanResult.member.fullName}}</h2>
+            <p class="member-id">ID: {{scanResult.member.id}}</p>
+            <p class="member-plan">{{scanResult.member.membershipType}}</p>
+            <p *ngIf="scanResult.success" style="color: #4ade80; font-size: 18px; margin-top: 10px;">
+              ✓ Hạn thẻ: {{scanResult.member.endDate}}
+            </p>
+          </div>
+          
+          <h3 class="result-message">{{scanResult.message}}</h3>
+          
+          <button class="btn-continue" (click)="resetScanner()">
+            <i class="fas fa-redo"></i>
+            QUÉT TIẾP
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual Input -->
+      <div class="manual-input">
+        <h3>Nhập thủ công</h3>
+        <div class="input-group">
+          <input 
+            type="text" 
+            [(ngModel)]="manualMemberId" 
+            placeholder="Nhập ID hội viên (VD: M001)"
+            (keyup.enter)="checkManualId()">
+          <button (click)="checkManualId()">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-in History -->
+    <div class="history-section">
+      <h3>Lịch sử check-in hôm nay</h3>
+      <div class="history-list">
+        <div *ngFor="let record of checkInRecords.slice(0, 10)" 
+             class="history-item" 
+             [class.success]="record.status === 'success'"
+             [class.denied]="record.status === 'denied'">
+          <div class="history-info">
+            <h4>{{record.memberName}}</h4>
+            <p>{{record.memberId}} - {{record.membershipType}}</p>
+            <span class="time">{{formatTime(record.checkInTime)}}</span>
+          </div>
+          <div class="history-status">
+            <i *ngIf="record.status === 'success'" class="fas fa-check"></i>
+            <i *ngIf="record.status === 'denied'" class="fas fa-times"></i>
+          </div>
+          <div *ngIf="record.reason" class="history-reason">
+            {{record.reason}}
+          </div>
+        </div>
+
+        <div *ngIf="checkInRecords.length === 0" class="empty-history">
+          <i class="fas fa-inbox"></i>
+          <p>Chưa có check-in nào hôm nay</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

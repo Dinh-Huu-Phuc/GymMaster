@@ -1,0 +1,317 @@
+<div class="membership-registration-page">
+  <!-- Header -->
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <h1>ĐĂNG KÝ HỘI VIÊN</h1>
+    <p>Hoàn thành 3 bước để trở thành thành viên</p>
+  </div>
+
+  <!-- Progress Indicator -->
+  <div class="progress-container">
+    <div class="progress-steps">
+      <div class="progress-step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <div class="step-circle">
+          @if (currentStep > 1) {
+            <i class="fas fa-check"></i>
+          } @else {
+            <span>1</span>
+          }
+        </div>
+        <div class="step-label">Chọn gói tập</div>
+      </div>
+      
+      <div class="progress-line" [class.active]="currentStep >= 2"></div>
+      
+      <div class="progress-step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2">
+        <div class="step-circle">
+          @if (currentStep > 2) {
+            <i class="fas fa-check"></i>
+          } @else {
+            <span>2</span>
+          }
+        </div>
+        <div class="step-label">Thông tin cá nhân</div>
+      </div>
+      
+      <div class="progress-line" [class.active]="currentStep >= 3"></div>
+      
+      <div class="progress-step" [class.active]="currentStep >= 3">
+        <div class="step-circle">
+          <span>3</span>
+        </div>
+        <div class="step-label">Thanh toán</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Content -->
+  <div class="step-content">
+    
+    <!-- STEP 1: Plan Selection -->
+    @if (currentStep === 1) {
+      <div class="step-container">
+        <h2 class="step-title">Chọn gói tập phù hợp với bạn</h2>
+        
+        @if (membershipPlans.length === 0) {
+          <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang tải danh sách gói tập...</p>
+          </div>
+        }
+        
+        @if (membershipPlans.length > 0) {
+          <div class="features-grid">
+            @for (plan of membershipPlans; track plan.id) {
+              <div 
+                class="plan-card" 
+                [class.selected]="selectedPlan?.id === plan.id"
+                [class.featured]="plan.durationDays === 90"
+                [style.border]="plan.durationDays === 1 ? '2px solid var(--secondary)' : ''"
+                (click)="selectPlan(plan)">
+                
+                @if (plan.durationDays === 1) {
+                  <div style="background: var(--secondary); color: #000; padding: 5px 15px; border-radius: 20px; display: inline-block; margin-bottom: 15px; font-size: 11px; font-weight: 700;">
+                    KHÁCH VÃNG LAI
+                  </div>
+                }
+                
+                @if (plan.durationDays === 90) {
+                  <div class="recommended-badge">RECOMMENDED</div>
+                }
+                
+                <h4>{{plan.name}}</h4>
+                <div class="price">{{formatPrice(plan.price)}} <span>/ {{getPlanDuration(plan.durationDays)}}</span></div>
+                <p style="color: #777; margin-bottom: 20px;">{{plan.description}}</p>
+                
+                <ul class="benefits">
+                  @for (feature of getPlanFeatures(plan.features); track feature) {
+                    <li><i class="fas fa-check"></i> {{feature}}</li>
+                  }
+                </ul>
+                
+                @if (selectedPlan?.id === plan.id) {
+                  <div class="selected-badge">
+                    <i class="fas fa-check"></i> ĐÃ CHỌN
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+    
+    <!-- STEP 2: Personal Information -->
+    @if (currentStep === 2) {
+      <div class="step-container">
+        <h2 class="step-title">Thông tin cá nhân</h2>
+        
+        <form class="registration-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fullName">Họ và tên <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="fullName"
+                class="form-input"
+                [(ngModel)]="registrationData.fullName"
+                name="fullName"
+                placeholder="Nhập họ và tên đầy đủ"
+                required>
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email <span class="required">*</span></label>
+              <input 
+                type="email" 
+                id="email"
+                class="form-input"
+                [(ngModel)]="registrationData.email"
+                name="email"
+                placeholder="example@email.com"
+                required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Số điện thoại <span class="required">*</span></label>
+              <input 
+                type="tel" 
+                id="phone"
+                class="form-input"
+                [(ngModel)]="registrationData.phone"
+                name="phone"
+                placeholder="0123456789"
+                required>
+            </div>
+            
+            <div class="form-group">
+              <label for="dateOfBirth">Ngày sinh <span class="required">*</span></label>
+              <input 
+                type="date" 
+                id="dateOfBirth"
+                class="form-input"
+                [(ngModel)]="registrationData.dateOfBirth"
+                name="dateOfBirth"
+                required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gender">Giới tính <span class="required">*</span></label>
+              <select 
+                id="gender"
+                class="form-input"
+                [(ngModel)]="registrationData.gender"
+                name="gender"
+                required>
+                <option value="">Chọn giới tính</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="password">Mật khẩu <span class="required">*</span></label>
+              <div class="password-input-wrapper">
+                <input 
+                  [type]="showPassword ? 'text' : 'password'"
+                  id="password"
+                  class="form-input"
+                  [(ngModel)]="registrationData.password"
+                  name="password"
+                  placeholder="Tối thiểu 6 ký tự"
+                  required>
+                <button 
+                  type="button"
+                  class="password-toggle"
+                  (click)="togglePassword()">
+                  <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="confirmPassword">Xác nhận mật khẩu <span class="required">*</span></label>
+              <div class="password-input-wrapper">
+                <input 
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  id="confirmPassword"
+                  class="form-input"
+                  [(ngModel)]="registrationData.confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Nhập lại mật khẩu"
+                  required>
+                <button 
+                  type="button"
+                  class="password-toggle"
+                  (click)="toggleConfirmPassword()">
+                  <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    }
+    
+    <!-- STEP 3: Payment Method -->
+    @if (currentStep === 3) {
+      <div class="step-container">
+        <h2 class="step-title">Chọn phương thức thanh toán</h2>
+        
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h3>Thông tin đơn hàng</h3>
+          <div class="summary-row">
+            <span>Gói hội viên:</span>
+            <strong>{{selectedPlan?.name}}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Thời hạn:</span>
+            <strong>{{getPlanDuration(selectedPlan?.durationDays || 0)}}</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-total">
+            <span>Tổng cộng:</span>
+            <strong class="total-price">{{formatPrice(selectedPlan?.price || 0)}}</strong>
+          </div>
+        </div>
+        
+        <!-- Payment Methods -->
+        <div class="payment-methods">
+          @for (method of paymentMethods; track method.id) {
+            <div 
+              class="payment-method"
+              [class.selected]="registrationData.paymentMethod === method.id"
+              (click)="selectPaymentMethod(method.id)">
+              
+              <div class="payment-icon">
+                <i [class]="method.icon"></i>
+              </div>
+              
+              <div class="payment-info">
+                <div class="payment-name">{{method.name}}</div>
+                <div class="payment-desc">{{method.description}}</div>
+              </div>
+              
+              @if (registrationData.paymentMethod === method.id) {
+                <i class="fas fa-check-circle selected-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="navigation-buttons">
+    @if (currentStep > 1) {
+      <button 
+        type="button"
+        class="btn btn-secondary"
+        (click)="previousStep()"
+        [disabled]="isProcessing">
+        <i class="fas fa-arrow-left"></i>
+        Quay lại
+      </button>
+    }
+    
+    <div class="spacer"></div>
+    
+    @if (currentStep < totalSteps) {
+      <button 
+        type="button"
+        class="btn btn-primary"
+        (click)="nextStep()"
+        [disabled]="isProcessing">
+        Tiếp theo
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    }
+    
+    @if (currentStep === totalSteps) {
+      <button 
+        type="button"
+        class="btn btn-primary btn-submit"
+        (click)="submitRegistration()"
+        [disabled]="isProcessing || !registrationData.paymentMethod">
+        @if (isProcessing) {
+          <i class="fas fa-spinner fa-spin"></i>
+          Đang xử lý...
+        } @else {
+          <i class="fas fa-check-circle"></i>
+          Hoàn tất đăng ký
+        }
+      </button>
+    }
+  </div>
+</div>

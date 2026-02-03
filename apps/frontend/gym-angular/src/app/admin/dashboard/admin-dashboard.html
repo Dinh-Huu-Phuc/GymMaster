@@ -1,0 +1,263 @@
+<div class="admin-layout">
+  <!-- Shared Sidebar Component -->
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Header -->
+    <header class="admin-header">
+      <div class="header-left">
+        <h1>Dashboard</h1>
+        <p>Tổng quan hệ thống GymMaster</p>
+      </div>
+      <div class="header-right">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Tìm kiếm...">
+        </div>
+        <button class="btn-notification">
+          <i class="fas fa-bell"></i>
+          <span class="badge">5</span>
+        </button>
+        <div class="admin-profile">
+          <img src="https://ui-avatars.com/api/?name=Admin&background=ccff00&color=000" alt="Admin">
+          <span>Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(204, 255, 0, 0.1);">
+          <i class="fas fa-users" style="color: var(--primary);"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{stats.totalMembers}}</h3>
+          <p>Tổng hội viên</p>
+          <span class="stat-change" *ngIf="stats.totalMembers === 0" style="color: #999;">
+            <i class="fas fa-info-circle"></i> Chưa có dữ liệu
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(0, 212, 255, 0.1);">
+          <i class="fas fa-user-check" style="color: #00d4ff;"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{stats.activeMembers}}</h3>
+          <p>Hội viên hoạt động</p>
+          <span class="stat-change" *ngIf="stats.activeMembers === 0" style="color: #999;">
+            <i class="fas fa-info-circle"></i> Chưa có dữ liệu
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(255, 107, 107, 0.1);">
+          <i class="fas fa-dollar-sign" style="color: #ff6b6b;"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{formatCurrency(stats.monthlyRevenue)}}</h3>
+          <p>Doanh thu tháng này</p>
+          <span class="stat-change" *ngIf="stats.monthlyRevenue === 0" style="color: #999;">
+            <i class="fas fa-info-circle"></i> Chưa có dữ liệu
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(255, 217, 61, 0.1);">
+          <i class="fas fa-calendar-check" style="color: #ffd93d;"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{stats.totalBookings}}</h3>
+          <p>Lịch PT đã đặt</p>
+          <span class="stat-change" *ngIf="stats.totalBookings === 0" style="color: #999;">
+            <i class="fas fa-info-circle"></i> Chưa có dữ liệu
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Activities -->
+    <div class="dashboard-content">
+      <!-- Revenue Chart -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3>Doanh thu theo ngày - {{getCurrentMonthName()}} {{selectedYear}}</h3>
+          <div style="display: flex; gap: 10px;">
+            <select class="year-select" [(ngModel)]="selectedMonth" (change)="onMonthYearChange()">
+              <option [value]="1">Tháng 1</option>
+              <option [value]="2">Tháng 2</option>
+              <option [value]="3">Tháng 3</option>
+              <option [value]="4">Tháng 4</option>
+              <option [value]="5">Tháng 5</option>
+              <option [value]="6">Tháng 6</option>
+              <option [value]="7">Tháng 7</option>
+              <option [value]="8">Tháng 8</option>
+              <option [value]="9">Tháng 9</option>
+              <option [value]="10">Tháng 10</option>
+              <option [value]="11">Tháng 11</option>
+              <option [value]="12">Tháng 12</option>
+            </select>
+            <select class="year-select" [(ngModel)]="selectedYear" (change)="onMonthYearChange()">
+              <option [value]="2026">2026</option>
+              <option [value]="2025">2025</option>
+              <option [value]="2024">2024</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Revenue Summary -->
+        <div class="revenue-summary">
+          <div class="revenue-item">
+            <div class="label">Tổng doanh thu</div>
+            <div class="value">{{formatCurrency(stats.totalRevenue)}}</div>
+            <div class="change up">
+              <i class="fas fa-arrow-up"></i>
+              <span>Tất cả thời gian</span>
+            </div>
+          </div>
+          <div class="revenue-item">
+            <div class="label">Doanh thu tháng này</div>
+            <div class="value">{{formatCurrency(stats.monthlyRevenue)}}</div>
+            <div class="change up" *ngIf="stats.monthlyRevenue > 0">
+              <i class="fas fa-arrow-up"></i>
+              <span>{{getCurrentMonthName()}}</span>
+            </div>
+            <div class="change" *ngIf="stats.monthlyRevenue === 0" style="color: #999;">
+              <span>Chưa có dữ liệu</span>
+            </div>
+          </div>
+          <div class="revenue-item">
+            <div class="label">Trung bình/ngày</div>
+            <div class="value">{{formatCurrency(getAverageRevenue())}}</div>
+            <div class="change" style="color: var(--text-gray);">
+              <i class="fas fa-chart-line"></i>
+              <span>{{getDaysInMonth()}} ngày</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chart-container" *ngIf="hasRevenueData()">
+          <div class="line-chart">
+            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" class="chart-svg">
+              <!-- Grid lines -->
+              <line x1="0" y1="0" x2="1000" y2="0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+              <line x1="0" y1="75" x2="1000" y2="75" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="150" x2="1000" y2="150" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="225" x2="1000" y2="225" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="300" x2="1000" y2="300" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+              
+              <!-- Area fill -->
+              <path 
+                [attr.d]="getChartPath(true)" 
+                fill="url(#gradient)" 
+                opacity="0.3"/>
+              
+              <!-- Line -->
+              <path 
+                [attr.d]="getChartPath(false)" 
+                stroke="#ccff00" 
+                stroke-width="3" 
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+              
+              <!-- Data points -->
+              <circle 
+                *ngFor="let value of chartData.revenue; let i = index"
+                [attr.cx]="(i / (chartData.revenue.length - 1)) * 1000"
+                [attr.cy]="300 - ((value / getMaxRevenue()) * 280)"
+                r="4"
+                fill="#ccff00"
+                [attr.data-day]="i + 1"
+                [attr.data-value]="value"
+                class="chart-point"
+                (mouseenter)="showTooltip($event, i + 1, value)"
+                (mouseleave)="hideTooltip()">
+                <title>Ngày {{i + 1}}: {{formatCurrency(value)}}</title>
+              </circle>
+              
+              <!-- Gradient definition -->
+              <defs>
+                <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" style="stop-color:#ccff00;stop-opacity:0.5" />
+                  <stop offset="100%" style="stop-color:#ccff00;stop-opacity:0" />
+                </linearGradient>
+              </defs>
+            </svg>
+            
+            <!-- X-axis labels -->
+            <div class="chart-labels">
+              <span *ngFor="let label of getXAxisLabels()" class="chart-label">{{label}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="!hasRevenueData()" style="padding: 3rem; text-align: center; color: #999;">
+          <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 1rem; opacity: 0.3;"></i>
+          <p>Chưa có dữ liệu doanh thu</p>
+          <small style="font-size: 12px;">Doanh thu sẽ được cập nhật khi có đơn hàng</small>
+        </div>
+      </div>
+
+      <!-- Recent Activities -->
+      <div class="activity-card">
+        <div class="card-header">
+          <h3>Hoạt động gần đây</h3>
+          <button class="btn-view-all">Xem tất cả</button>
+        </div>
+        <div class="activity-list" *ngIf="recentActivities.length > 0">
+          <div *ngFor="let activity of recentActivities" class="activity-item">
+            <div class="activity-icon" [style.background]="getActivityColor(activity.type) + '20'">
+              <i class="fas" [ngClass]="activity.icon" [style.color]="getActivityColor(activity.type)"></i>
+            </div>
+            <div class="activity-info">
+              <h4>{{activity.title}}</h4>
+              <p>{{activity.description}}</p>
+              <span class="activity-time">{{activity.time}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="recentActivities.length === 0" style="padding: 3rem; text-align: center; color: #999;">
+          <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 1rem; opacity: 0.3;"></i>
+          <p>Chưa có hoạt động nào</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <div class="quick-stat-card">
+        <i class="fas fa-dumbbell"></i>
+        <div>
+          <h4>{{stats.totalPTs}}</h4>
+          <p>Huấn luyện viên</p>
+        </div>
+      </div>
+      <div class="quick-stat-card">
+        <i class="fas fa-box"></i>
+        <div>
+          <h4>{{stats.totalProducts}}</h4>
+          <p>Sản phẩm</p>
+        </div>
+      </div>
+      <div class="quick-stat-card">
+        <i class="fas fa-shopping-cart"></i>
+        <div>
+          <h4>{{stats.totalOrders}}</h4>
+          <p>Đơn hàng</p>
+        </div>
+      </div>
+      <div class="quick-stat-card">
+        <i class="fas fa-chart-line"></i>
+        <div>
+          <h4>{{formatCurrency(stats.totalRevenue)}}</h4>
+          <p>Tổng doanh thu</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

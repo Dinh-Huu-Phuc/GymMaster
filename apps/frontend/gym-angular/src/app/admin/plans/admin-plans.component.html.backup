@@ -1,0 +1,263 @@
+<div class="admin-layout">
+  <!-- Shared Sidebar Component -->
+  <app-admin-sidebar></app-admin-sidebar>
+  
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>Quản lý Gói tập đã mua</h1>
+      <div class="header-actions">
+        <button class="btn-refresh" (click)="loadPurchases()">
+          <i class="fas fa-sync-alt"></i> Làm mới
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #c0ff00;">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{totalPurchases}}</h3>
+          <p>Tổng gói đã mua</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #00d4ff;">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{activePurchases}}</h3>
+          <p>Đang hoạt động</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ff9500;">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{expiringSoon}}</h3>
+          <p>Sắp hết hạn</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ff3b30;">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{expiredPurchases}}</h3>
+          <p>Đã hết hạn</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          placeholder="Tìm kiếm theo tên, email, membership ID..."
+          [(ngModel)]="searchTerm"
+          (input)="filterPurchases()">
+      </div>
+      
+      <select [(ngModel)]="statusFilter" (change)="filterPurchases()" class="filter-select">
+        <option value="">Tất c�?trạng thái</option>
+        <option value="COMPLETED">Hoàn thành</option>
+        <option value="PENDING">Ch�?x�?lý</option>
+        <option value="FAILED">Thất bại</option>
+        <option value="Active">Đang hoạt động</option>
+        <option value="Expired">Đã hết hạn</option>
+        <option value="Cancelled">Đã hủy</option>
+      </select>
+      
+      <select [(ngModel)]="paymentFilter" (change)="filterPurchases()" class="filter-select">
+        <option value="">Tất c�?thanh toán</option>
+        <option value="MOMO">MoMo</option>
+        <option value="CASH">Tiền mặt</option>
+        <option value="CARD">Th�?/option>
+        <option value="TRANSFER">Chuyển khoản</option>
+      </select>
+    </div>
+
+    <!-- Purchases Table -->
+    <div class="table-container">
+      <ng-container *ngIf="loading">
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Đang tải d�?liệu...</p>
+        </div>
+      </div>
+      
+      <ng-container *ngIf="!loading && filteredPurchases.length === 0">
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <h3>Không có d�?liệu</h3>
+          <p>Chưa có gói tập nào được mua</p>
+        </div>
+      </div>
+      
+      <ng-container *ngIf="!loading && filteredPurchases.length > 0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hội viên</th>
+              <th>Gói tập</th>
+              <th>Giá</th>
+              <th>Thanh toán</th>
+              <th>Ngày mua</th>
+              <th>Ngày bắt đầu</th>
+              <th>Ngày hết hạn</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let purchase of filteredPurchases; trackBy: trackById">
+              <tr>
+                <td>#{{purchase.id}}</td>
+                <td>
+                  <div class="user-info">
+                    <strong>{{purchase.userName || 'N/A'}}</strong>
+                    <small class="membership-id">ID: #{{purchase.id}}</small>
+                  </div>
+                </td>
+                <td>
+                  <div class="plan-info">
+                    <strong>{{purchase.membershipPlanName || 'N/A'}}</strong>
+                  </div>
+                </td>
+                <td class="price">{{formatPrice(purchase.paidAmount)}}</td>
+                <td>
+                  <span class="payment-badge" [class]="'payment-' + purchase.paymentMethod.toLowerCase()">
+                    {{getPaymentMethodName(purchase.paymentMethod)}}
+                  </span>
+                </td>
+                <td>{{formatDate(purchase.purchaseDate)}}</td>
+                <td>{{formatDate(purchase.startDate)}}</td>
+                <td>{{formatDate(purchase.endDate)}}</td>
+                <td>
+                  <span class="status-badge" [class]="'status-' + purchase.status.toLowerCase()">
+                    {{getStatusName(purchase.status)}}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-action btn-view" (click)="$event.stopPropagation(); viewDetails(purchase)" title="Xem chi tiết">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <ng-container *ngIf="purchase.status === 'Active'">
+                      <button class="btn-action btn-cancel" (click)="$event.stopPropagation(); cancelPurchase(purchase)" title="Hủy gói">
+                        <i class="fas fa-ban"></i>
+                      </button>
+      </div>
+                  </div>
+                </td>
+              </tr>
+      </div>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Detail Modal -->
+<div *ngIf="showDetailModal && selectedPurchase" 
+     class="modal-overlay" 
+     (click)="closeDetailModal()"
+     style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; background: rgba(0,0,0,0.95) !important; display: flex !important; align-items: center !important; justify-content: center !important; z-index: 99999 !important;">
+  <div class="modal-content" 
+       (click)="$event.stopPropagation()"
+       style="background: #1a1a1a !important; border: 2px solid #c0ff00 !important; border-radius: 20px !important; padding: 40px !important; max-width: 800px !important; width: 90% !important; max-height: 90vh !important; overflow-y: auto !important; position: relative !important;">
+      <button class="modal-close" (click)="closeDetailModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      
+      <h2 class="modal-title">Chi tiết gói tập #{{selectedPurchase.id}}</h2>
+      
+      <div class="detail-section">
+        <h3><i class="fas fa-user"></i> Thông tin hội viên</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>H�?tên:</label>
+            <span>{{selectedPurchase.userName || 'N/A'}}</span>
+          </div>
+          <div class="detail-item">
+            <label>User ID:</label>
+            <span>{{selectedPurchase.userId || 'N/A'}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Purchase ID:</label>
+            <span>#{{selectedPurchase.id}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Transaction ID:</label>
+            <span>{{selectedPurchase.transactionId || 'N/A'}}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="detail-section">
+        <h3><i class="fas fa-id-card"></i> Thông tin gói tập</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Tên gói:</label>
+            <span>{{selectedPurchase.membershipPlanName || 'N/A'}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Giá:</label>
+            <span class="price-highlight">{{formatPrice(selectedPurchase.paidAmount)}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Phương thức thanh toán:</label>
+            <span>{{getPaymentMethodName(selectedPurchase.paymentMethod)}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Trạng thái:</label>
+            <span class="status-badge" [class]="'status-' + selectedPurchase.status.toLowerCase()">
+              {{getStatusName(selectedPurchase.status)}}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="detail-section">
+        <h3><i class="fas fa-calendar"></i> Thời gian</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Ngày mua:</label>
+            <span>{{formatDate(selectedPurchase.purchaseDate)}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Ngày bắt đầu:</label>
+            <span>{{formatDate(selectedPurchase.startDate)}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Ngày hết hạn:</label>
+            <span>{{formatDate(selectedPurchase.endDate)}}</span>
+          </div>
+          <div class="detail-item">
+            <label>Trạng thái:</label>
+            <span class="status-badge" [class]="'status-' + selectedPurchase.status.toLowerCase()">
+              {{getStatusName(selectedPurchase.status)}}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div *ngIf="selectedPurchase.notes" class="detail-section">
+          <h3><i class="fas fa-sticky-note"></i> Ghi chú</h3>
+          <p>{{selectedPurchase.notes}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+      </div>
+
